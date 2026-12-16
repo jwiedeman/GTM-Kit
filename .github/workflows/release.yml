@@ -20,6 +20,9 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  # npm trusted publishing: lets the job request a GitHub OIDC token, which npm exchanges
+  # for a short-lived publish credential. There is no NPM_TOKEN secret any more.
+  id-token: write
 
 jobs:
   dry-run:
@@ -46,9 +49,9 @@ jobs:
         run: pnpm run release:dry-run
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Use a placeholder for dry-run to skip npm auth verification
-          # The dry-run won't actually publish, so this is safe
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN || 'dry-run-placeholder' }}
+          # A pull-request run never publishes, and has no OIDC permission to publish with.
+          # The placeholder only keeps the npm plugin's token check from failing the dry run.
+          NPM_TOKEN: dry-run-placeholder
 
   release:
     if: github.event_name != 'pull_request'
@@ -56,18 +59,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: Prod
     steps:
-      - name: Check NPM_TOKEN availability
-        id: check-npm-token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "has_npm_token=true" >> $GITHUB_OUTPUT
-            echo "NPM_TOKEN is configured (length: ${#NPM_TOKEN})"
-          else
-            echo "has_npm_token=false" >> $GITHUB_OUTPUT
-            echo "::warning::NPM_TOKEN is not configured. npm publishing will be skipped."
-          fi
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -84,23 +75,15 @@ jobs:
         run: pnpm install --frozen-lockfile || pnpm install --frozen-lockfile --ignore-scripts
       - name: Build packages (excluding nuxt-app due to oxc-parser native binding issues)
         run: pnpm -r --filter '!@gtm-kit/example-nuxt-app' build
-      - name: Configure npm authentication
-        if: steps.check-npm-token.outputs.has_npm_token == 'true'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          # Write a clean .npmrc file (overwrite, don't append)
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-          # Verify authentication works
-          npm whoami --registry https://registry.npmjs.org
-      - name: semantic-release (with npm publishing)
-        if: steps.check-npm-token.outputs.has_npm_token == 'true'
+      - name: Upgrade npm (trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10)
+        run: npm install -g npm@latest && npm --version
+
+      # Publishes to npm through trusted publishing (OIDC). Each @jwiedeman/gtm-kit* package
+      # has this repository, this workflow file (release.yml) and the Prod environment
+      # registered as its trusted publisher on npmjs.com; renaming any of the three breaks
+      # publishing. If the OIDC exchange fails, @semantic-release/npm stops with ENONPMTOKEN
+      # rather than silently skipping npm.
+      - name: semantic-release (publish to npm and GitHub)
         run: pnpm run release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: semantic-release (GitHub release only, no npm)
-        if: steps.check-npm-token.outputs.has_npm_token == 'false'
-        run: pnpm run release:github-only
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
