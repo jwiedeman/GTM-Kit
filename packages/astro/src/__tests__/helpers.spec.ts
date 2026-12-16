@@ -142,6 +142,41 @@ describe('Component Helpers', () => {
   });
 
   describe('generateGtmScript', () => {
+    it('sets consent defaults ahead of the GTM snippet when asked', () => {
+      const script = generateGtmScript({
+        containers: 'GTM-ABC123',
+        dataLayerName: 'astroLayer',
+        consentDefaults: { ad_storage: 'denied', analytics_storage: 'denied' },
+        consentDefaultsOptions: { waitForUpdate: 500 }
+      });
+
+      const consentIndex = script.indexOf('"consent","default"');
+      expect(consentIndex).toBeGreaterThan(-1);
+      expect(consentIndex).toBeLessThan(script.indexOf("'gtm.start'"));
+
+      // Run it the way a browser would and check what lands in the dataLayer.
+      const fakeDocument = {
+        getElementsByTagName: () => [{ parentNode: { insertBefore: () => undefined } }],
+        createElement: () => ({})
+      };
+      const fakeWindow: Record<string, unknown> = {};
+      new Function('window', 'document', script)(fakeWindow, fakeDocument);
+
+      const layer = fakeWindow.astroLayer as unknown[];
+      expect(Object.prototype.toString.call(layer[0])).toBe('[object Arguments]');
+      expect(Array.from(layer[0] as ArrayLike<unknown>)).toEqual([
+        'consent',
+        'default',
+        { ad_storage: 'denied', analytics_storage: 'denied' },
+        { wait_for_update: 500 }
+      ]);
+      expect(layer[1]).toMatchObject({ event: 'gtm.js' });
+    });
+
+    it('emits no consent command by default', () => {
+      expect(generateGtmScript({ containers: 'GTM-ABC123' })).not.toContain('"consent"');
+    });
+
     it('should generate the standard GTM snippet', () => {
       const script = generateGtmScript({ containers: 'GTM-ABC123' });
 
