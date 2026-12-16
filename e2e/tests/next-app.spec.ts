@@ -6,7 +6,10 @@ const getDataLayer = async <T>(page: Page): Promise<T[]> => {
   return page.evaluate(() => {
     const layer = (window as unknown as { nextAppDataLayer?: unknown[] }).nextAppDataLayer;
     if (Array.isArray(layer)) {
-      return layer as T[];
+      // gtag commands are `arguments` objects; hand them to the test as arrays.
+      return layer.map((value) =>
+        Object.prototype.toString.call(value) === '[object Arguments]' ? Array.from(value as ArrayLike<unknown>) : value
+      ) as T[];
     }
 
     return [] as T[];
