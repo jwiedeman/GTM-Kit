@@ -32,6 +32,48 @@ describe('@jwiedeman/gtm-kit-solid', () => {
   });
 
   describe('GtmProvider', () => {
+    it('forwards every client option to createGtmClient, not just a hand-picked few', () => {
+      const { createGtmClient } = jest.requireMock('@jwiedeman/gtm-kit') as { createGtmClient: jest.Mock };
+      const onScriptError = jest.fn();
+      const logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() };
+
+      createRoot((dispose) => {
+        <GtmProvider
+          containers="GTM-ENV"
+          dataLayerName="customLayer"
+          defaultQueryParams={{ gtm_auth: 'abc', gtm_preview: 'env-3' }}
+          debug
+          logger={logger}
+          retry={{ attempts: 2 }}
+          scriptTimeout={1234}
+          maxDataLayerSize={50}
+          onScriptError={onScriptError}
+          autoInit={false}
+          onBeforeInit={() => undefined}
+        >
+          <div />
+        </GtmProvider>;
+        dispose();
+      });
+
+      const options = createGtmClient.mock.calls[0][0];
+      expect(options).toMatchObject({
+        containers: 'GTM-ENV',
+        dataLayerName: 'customLayer',
+        defaultQueryParams: { gtm_auth: 'abc', gtm_preview: 'env-3' },
+        debug: true,
+        logger,
+        retry: { attempts: 2 },
+        scriptTimeout: 1234,
+        maxDataLayerSize: 50,
+        onScriptError
+      });
+      // Provider-only props are not client options.
+      expect(options).not.toHaveProperty('children');
+      expect(options).not.toHaveProperty('autoInit');
+      expect(options).not.toHaveProperty('onBeforeInit');
+    });
+
     it('provides GTM context to children', () => {
       let result: any;
 

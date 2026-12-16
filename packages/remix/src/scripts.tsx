@@ -125,9 +125,7 @@ export function GtmScripts({
 }: GtmScriptsProps): React.ReactElement {
   // Validate dataLayerName is a valid JavaScript identifier
   if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(dataLayerName)) {
-    throw new Error(
-      `[gtm-kit/remix] Invalid dataLayerName "${dataLayerName}". Must be a valid JavaScript identifier.`
-    );
+    throw new Error(`[gtm-kit/remix] Invalid dataLayerName "${dataLayerName}". Must be a valid JavaScript identifier.`);
   }
 
   const containerConfigs = normalizeContainers(containers);
@@ -162,8 +160,10 @@ export function GtmScripts({
       .join('\n')}
   `.trim();
 
-  // Generate noscript HTML using the core package
-  const noscriptHtml = createNoscriptMarkup(containerConfigs, { host });
+  // Generate noscript HTML using the core package. createNoscriptMarkup returns complete
+  // <noscript>…</noscript> elements, and it is rendered inside a <noscript> below, so the
+  // outer tags are removed to avoid emitting <noscript><noscript><iframe>.
+  const noscriptHtml = createNoscriptMarkup(containerConfigs, { host }).replace(/<\/?noscript>/g, '');
 
   return (
     <>

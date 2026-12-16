@@ -55,6 +55,15 @@ describe('GtmScripts', () => {
     expect(noscript).toBeTruthy();
   });
 
+  it('does not nest the noscript fallback inside a second noscript element', () => {
+    const { container } = render(<GtmScripts containers="GTM-ABC123" />);
+
+    expect(container.querySelectorAll('noscript')).toHaveLength(1);
+    const markup = container.querySelector('noscript')?.innerHTML ?? '';
+    expect(markup).toContain('iframe');
+    expect(markup).not.toContain('noscript');
+  });
+
   describe('XSS prevention', () => {
     it('escapes single quotes in container ID', () => {
       const { container } = render(<GtmScripts containers="GTM-ABC'123" />);

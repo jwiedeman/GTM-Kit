@@ -177,6 +177,38 @@ describe('useTrackPageViews', () => {
     });
   });
 
+  it('pushes one page view when the effect re-runs for the same route before GTM is ready', async () => {
+    const client = createClient();
+    __setMockPathname('/once');
+
+    let resolveReady: ((value: ScriptLoadState[]) => void) | undefined;
+    const readiness = new Promise<ScriptLoadState[]>((resolve) => {
+      resolveReady = resolve;
+    });
+    (client.whenReady as jest.Mock).mockReturnValue(readiness);
+
+    // A new buildPayload identity on every render re-runs the effect, which is what an
+    // inline arrow function (or React StrictMode) does in a real app.
+    const { rerender } = render(
+      <Harness client={client} options={{ waitForReady: true, buildPayload: () => ({ page_path: '/once' }) }} />
+    );
+    rerender(
+      <Harness client={client} options={{ waitForReady: true, buildPayload: () => ({ page_path: '/once' }) }} />
+    );
+    rerender(
+      <Harness client={client} options={{ waitForReady: true, buildPayload: () => ({ page_path: '/once' }) }} />
+    );
+
+    expect(client.push).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveReady?.([{ containerId: 'GTM-ONCE', status: 'loaded' }]);
+      await readiness;
+    });
+
+    expect(client.push).toHaveBeenCalledTimes(1);
+  });
+
   it('supports custom payload builders and event names', () => {
     const client = createClient();
     __setMockPathname('/custom');

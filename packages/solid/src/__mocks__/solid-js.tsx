@@ -109,3 +109,24 @@ export function createEffect(fn: () => void): void {
  * Type export for JSX
  */
 export type { JSX };
+
+/**
+ * Minimal stand-in for Solid's splitProps: returns [picked, rest] and keeps property
+ * getters intact (Solid passes `children` as a getter).
+ */
+export const splitProps = <T extends Record<string, unknown>>(
+  props: T,
+  keys: readonly (keyof T)[]
+): [Partial<T>, Partial<T>] => {
+  const picked = {} as Partial<T>;
+  const rest = {} as Partial<T>;
+
+  for (const key of Object.keys(props) as (keyof T)[]) {
+    const descriptor = Object.getOwnPropertyDescriptor(props, key);
+    if (descriptor) {
+      Object.defineProperty(keys.includes(key) ? picked : rest, key, descriptor);
+    }
+  }
+
+  return [picked, rest];
+};
