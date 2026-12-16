@@ -5,6 +5,10 @@
  * including multi-container setups, CSP compliance, and advanced consent flows.
  */
 import { createGtmClient, consentPresets, createNoscriptMarkup } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Multi-Container Integration', () => {
   beforeEach(() => {
@@ -56,10 +60,7 @@ describe('Multi-Container Integration', () => {
 
   it('allows container-specific params to override defaults', () => {
     const client = createGtmClient({
-      containers: [
-        { id: 'GTM-DEFAULT' },
-        { id: 'GTM-CUSTOM', queryParams: { gtm_preview: 'custom-env' } }
-      ],
+      containers: [{ id: 'GTM-DEFAULT' }, { id: 'GTM-CUSTOM', queryParams: { gtm_preview: 'custom-env' } }],
       defaultQueryParams: { gtm_preview: 'default-env' }
     });
 
@@ -87,9 +88,7 @@ describe('Multi-Container Integration', () => {
     expect(scripts).toHaveLength(3);
 
     // Event is in the shared data layer
-    expect(dataLayer).toContainEqual(
-      expect.objectContaining({ event: 'shared_event', value: 'test' })
-    );
+    expect(dataLayer).toContainEqual(expect.objectContaining({ event: 'shared_event', value: 'test' }));
   });
 });
 
@@ -189,7 +188,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentDefault = dataLayer.find(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     ) as unknown[];
 
     expect(consentDefault).toBeDefined();
@@ -210,7 +209,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentDefault = dataLayer.find(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     ) as unknown[];
 
     expect(consentDefault[2]).toMatchObject({
@@ -229,7 +228,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentDefault = dataLayer.find(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     ) as unknown[];
 
     expect(consentDefault[2]).toMatchObject({
@@ -256,7 +255,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentDefaults = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     );
 
     // Should have 3 consent defaults (one for each region config)
@@ -284,7 +283,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentUpdate = dataLayer.find(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update'
     ) as unknown[];
 
     expect(consentUpdate).toBeDefined();
@@ -306,7 +305,7 @@ describe('Consent Mode v2 Integration', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentDefault = dataLayer.find(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     ) as unknown[];
 
     expect(consentDefault[3]).toMatchObject({
@@ -364,9 +363,7 @@ describe('E-commerce Event Integration', () => {
       ecommerce: {
         currency: 'USD',
         value: 59.98,
-        items: [
-          { item_id: 'SKU-123', item_name: 'Product A', price: 29.99, quantity: 2 }
-        ]
+        items: [{ item_id: 'SKU-123', item_name: 'Product A', price: 29.99, quantity: 2 }]
       }
     });
 
@@ -388,8 +385,8 @@ describe('E-commerce Event Integration', () => {
       ecommerce: {
         transaction_id: 'T-12345',
         value: 109.97,
-        tax: 10.00,
-        shipping: 5.00,
+        tax: 10.0,
+        shipping: 5.0,
         currency: 'USD',
         coupon: 'SAVE10',
         items: [
@@ -414,9 +411,7 @@ describe('E-commerce Event Integration', () => {
     client.push(purchaseEvent);
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const purchase = dataLayer.find(
-      (e) => typeof e === 'object' && (e as { event?: string }).event === 'purchase'
-    );
+    const purchase = dataLayer.find((e) => typeof e === 'object' && (e as { event?: string }).event === 'purchase');
 
     expect(purchase).toMatchObject(purchaseEvent);
   });
@@ -439,9 +434,7 @@ describe('E-commerce Event Integration', () => {
 
     // Should have both the clear and the new event
     expect(dataLayer).toContainEqual({ ecommerce: null });
-    expect(dataLayer).toContainEqual(
-      expect.objectContaining({ event: 'view_item_list' })
-    );
+    expect(dataLayer).toContainEqual(expect.objectContaining({ event: 'view_item_list' }));
   });
 });
 
@@ -494,9 +487,7 @@ describe('Lifecycle Integration', () => {
     expect(client.isInitialized()).toBe(true);
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    expect(dataLayer).toContainEqual(
-      expect.objectContaining({ event: 'second_session_event' })
-    );
+    expect(dataLayer).toContainEqual(expect.objectContaining({ event: 'second_session_event' }));
   });
 
   it('tracks multiple whenReady callbacks', async () => {

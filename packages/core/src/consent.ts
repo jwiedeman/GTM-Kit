@@ -183,6 +183,52 @@ export const buildConsentCommand = ({ command, state, options }: ConsentCommandI
   return [CONSENT_COMMAND, command, normalizedState];
 };
 
+const isArgumentsObject = (value: unknown): value is IArguments =>
+  Object.prototype.toString.call(value) === '[object Arguments]';
+
+/**
+ * Converts a command array such as `['consent', 'update', {...}]` into the `arguments`
+ * object that `gtag()` pushes.
+ *
+ * This matters: gtm.js only treats an entry as a gtag command (consent, config, event, ...)
+ * when it is an `Arguments` object. The same values pushed as a plain Array are silently
+ * ignored, so consent defaults and updates would never reach Consent Mode.
+ */
+export const toGtagArguments = (command: readonly unknown[]): DataLayerValue => {
+  const capture = function (..._values: unknown[]): IArguments {
+    // eslint-disable-next-line prefer-rest-params
+    return arguments;
+  };
+  // An Arguments object is the one dataLayer value that is neither a plain object, an array
+  // nor a function, so it has to be widened to DataLayerValue here, once.
+  return capture(...command) as unknown as DataLayerValue;
+};
+
+/**
+ * Returns a dataLayer entry as a command array, whether it was pushed as an Array or as a
+ * gtag `arguments` object. Returns `null` for anything else (events, data, callbacks).
+ *
+ * Use this when reading the dataLayer, e.g. to find consent commands:
+ *
+ * @example
+ * ```ts
+ * const consentCommands = window.dataLayer
+ *   .map(toCommandArray)
+ *   .filter((command) => command?.[0] === 'consent');
+ * ```
+ */
+export const toCommandArray = (value: unknown): unknown[] | null => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (isArgumentsObject(value)) {
+    return Array.from(value);
+  }
+
+  return null;
+};
+
 export const createConsentCommandValue = (input: ConsentCommandInput): DataLayerValue => {
   // Spread the tuple to convert it to a plain array for DataLayerValue compatibility
   return [...buildConsentCommand(input)];

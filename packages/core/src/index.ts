@@ -32,7 +32,13 @@ export {
   MAX_RETRY_DELAY_MS
 } from './constants';
 export type { ConsentCommand, ConsentRegionOptions, ConsentState } from './consent';
-export { buildConsentCommand, consent, createConsentDefaultsCommand, createConsentUpdateCommand } from './consent';
+export {
+  buildConsentCommand,
+  consent,
+  createConsentDefaultsCommand,
+  createConsentUpdateCommand,
+  toCommandArray
+} from './consent';
 export { consentPresets, getConsentPreset, eeaDefault, allGranted, analyticsOnly } from './consent/presets';
 export { createGtmClient } from './client';
 export { createDebugLogger } from './logger';

@@ -30,8 +30,12 @@ export const ensureDataLayer = (name: string): EnsureDataLayerResult => {
         return;
       }
 
-      const clone = snapshot ? [...snapshot] : [];
-      globalScope[name] = clone;
+      // Put the original contents back IN PLACE. The array object itself must survive:
+      // once gtm.js has loaded it holds this exact array and has replaced its `push`, so
+      // swapping in a fresh array would leave every later push unseen by GTM. `splice` is
+      // used because it is not hooked, so restoring does not re-fire any event.
+      Array.prototype.splice.call(existing, 0, existing.length, ...(snapshot ?? []));
+      globalScope[name] = existing;
     },
     snapshot
   };
@@ -103,7 +107,10 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
     get(target, property) {
       const value = target[property as keyof typeof target];
 
-      // Wrap mutating array methods to log their operations
+      // Wrap mutating array methods to log their operations. Each wrapper calls the method
+      // that is CURRENTLY installed on the array (`value`), not Array.prototype: gtm.js
+      // replaces `dataLayer.push` with its own function when it loads, and bypassing that
+      // would append to the array without GTM ever processing the event.
       if (typeof value === 'function') {
         if (property === 'push') {
           return function (...args: DataLayerValue[]) {
@@ -111,7 +118,7 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
               items: args.map((arg) => formatValue(arg)),
               previousLength: target.length
             });
-            return Array.prototype.push.apply(target, args);
+            return Reflect.apply(value, target, args) as number;
           };
         }
 
@@ -122,7 +129,7 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
               poppedValue: formatValue(poppedValue),
               previousLength: target.length
             });
-            return Array.prototype.pop.call(target);
+            return Reflect.apply(value, target, []) as DataLayerValue | undefined;
           };
         }
 
@@ -133,7 +140,7 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
               shiftedValue: formatValue(shiftedValue),
               previousLength: target.length
             });
-            return Array.prototype.shift.call(target);
+            return Reflect.apply(value, target, []) as DataLayerValue | undefined;
           };
         }
 
@@ -143,7 +150,7 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
               items: args.map((arg) => formatValue(arg)),
               previousLength: target.length
             });
-            return Array.prototype.unshift.apply(target, args);
+            return Reflect.apply(value, target, args) as number;
           };
         }
 
@@ -157,7 +164,11 @@ export const createTracedDataLayer = (dataLayer: DataLayerValue[], options: Muta
               insertedItems: items.map((item) => formatValue(item)),
               previousLength: target.length
             });
-            return Array.prototype.splice.apply(target, [start, deleteCount ?? target.length - start, ...items]);
+            return Reflect.apply(value, target, [
+              start,
+              deleteCount ?? target.length - start,
+              ...items
+            ]) as DataLayerValue[];
           };
         }
       }

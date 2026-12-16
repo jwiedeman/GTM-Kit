@@ -9,6 +9,10 @@
  * - Rapid state transitions
  */
 import { createGtmClient } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Stress Testing', () => {
   beforeEach(() => {
@@ -41,7 +45,7 @@ describe('Stress Testing', () => {
 
       // All events should be pushed
       const events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event?.startsWith('event_')
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event?.startsWith('event_')
       );
       expect(events).toHaveLength(10000);
 
@@ -65,7 +69,7 @@ describe('Stress Testing', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const burstEvents = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'burst_event'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'burst_event'
       );
 
       expect(burstEvents).toHaveLength(1000);
@@ -92,7 +96,7 @@ describe('Stress Testing', () => {
       // All contexts pushed their events
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'concurrent_event'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'concurrent_event'
       );
 
       expect(events.length).toBe(500);
@@ -120,10 +124,10 @@ describe('Stress Testing', () => {
 
       // All events should be present
       const preInitEvents = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event?.startsWith('pre_init_')
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event?.startsWith('pre_init_')
       );
       const postInitEvents = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event?.startsWith('post_init_')
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event?.startsWith('post_init_')
       );
 
       expect(preInitEvents).toHaveLength(50);
@@ -161,7 +165,7 @@ describe('Stress Testing', () => {
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
 
       // Should have consent default and updates
-      const consentEntries = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent');
+      const consentEntries = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent');
 
       expect(consentEntries.length).toBeGreaterThanOrEqual(2);
     });
@@ -181,7 +185,7 @@ describe('Stress Testing', () => {
       await Promise.all(updates);
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const consentUpdates = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update');
+      const consentUpdates = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'update');
 
       // All unique consent updates should be present
       expect(consentUpdates).toHaveLength(4);
@@ -217,10 +221,8 @@ describe('Stress Testing', () => {
       expect(results).toHaveLength(4);
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event
-      );
-      const consents = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent');
+      const events = dataLayer.filter((e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event);
+      const consents = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent');
 
       expect(events.length).toBeGreaterThanOrEqual(2); // gtm.js + our events
       expect(consents).toHaveLength(2);
@@ -257,7 +259,7 @@ describe('Stress Testing', () => {
       client.init();
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const defaults = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default');
+      const defaults = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'default');
 
       // All unique defaults should be applied
       expect(defaults).toHaveLength(4);
@@ -282,7 +284,7 @@ describe('Stress Testing', () => {
       }).not.toThrow();
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const updates = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update');
+      const updates = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'update');
 
       // Both updates should be present
       expect(updates.length).toBeGreaterThanOrEqual(2);
@@ -301,7 +303,7 @@ describe('Stress Testing', () => {
       client1.updateConsent({ ad_storage: 'granted' });
 
       const dataLayer1 = (globalThis as Record<string, unknown>).navTestLayer1 as unknown[];
-      const update1 = dataLayer1.find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update');
+      const update1 = dataLayer1.find((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'update');
       expect(update1).toBeDefined();
 
       // Teardown first client (simulating navigation)
@@ -317,7 +319,7 @@ describe('Stress Testing', () => {
 
       // User should need to re-consent on new page (normal GTM behavior)
       const dataLayer2 = (globalThis as Record<string, unknown>).navTestLayer2 as unknown[];
-      const defaults2 = dataLayer2.filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default');
+      const defaults2 = dataLayer2.filter((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'default');
       expect(defaults2).toHaveLength(1);
 
       client2.teardown();
@@ -383,7 +385,7 @@ describe('Stress Testing', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const event = dataLayer.find(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'large_purchase'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'large_purchase'
       ) as Record<string, unknown>;
 
       expect((event.ecommerce as { items: unknown[] }).items).toHaveLength(500);
@@ -431,7 +433,7 @@ describe('Stress Testing', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const event = dataLayer.find(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'purchase'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'purchase'
       ) as Record<string, unknown>;
 
       expect(event).toBeDefined();
@@ -489,7 +491,7 @@ describe('Stress Testing', () => {
 
       // Verify all events were pushed
       const pushEvents = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && typeof (e as { event?: string }).event === 'string'
+        (e) => typeof e === 'object' && !isCommand(e) && typeof (e as { event?: string }).event === 'string'
       );
 
       // Account for gtm.js auto-event + 1200 user events
@@ -500,7 +502,7 @@ describe('Stress Testing', () => {
 
       // Verify event distribution
       const pageViews = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'page_view'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'page_view'
       );
       expect(pageViews).toHaveLength(120); // 1200 / 10 = 120 page views
     });

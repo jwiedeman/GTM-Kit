@@ -1,6 +1,6 @@
 import { DEFAULT_DATA_LAYER_NAME, DEFAULT_MAX_DATA_LAYER_SIZE, MAX_CONSENT_WAIT_MS } from './constants';
 import { ensureDataLayer, pushToDataLayer, createTracedDataLayer } from './data-layer';
-import { createConsentCommandValue } from './consent';
+import { createConsentCommandValue, toCommandArray, toGtagArguments } from './consent';
 import type { ConsentRegionOptions, ConsentState } from './consent';
 import { createLogger, createDebugLogger } from './logger';
 import { ScriptManager } from './script-manager';
@@ -93,8 +93,11 @@ const serializeUnknown = (value: unknown, seen: Set<object> = new Set()): string
 };
 
 const serializeDataLayerValue = (value: DataLayerValue): string | null => {
-  if (Array.isArray(value)) {
-    return serializeUnknown(value);
+  // Commands are compared by content whether they sit in the dataLayer as an Array or as
+  // the gtag `arguments` object.
+  const command = toCommandArray(value);
+  if (command) {
+    return serializeUnknown(command);
   }
 
   if (isPlainObject(value)) {
@@ -104,11 +107,18 @@ const serializeDataLayerValue = (value: DataLayerValue): string | null => {
   return null;
 };
 
-const isConsentCommandValue = (value: DataLayerValue): value is unknown[] =>
-  Array.isArray(value) &&
-  value.length >= 3 &&
-  value[0] === 'consent' &&
-  (value[1] === 'default' || value[1] === 'update');
+const isConsentCommandValue = (value: DataLayerValue): boolean => {
+  const command = toCommandArray(value);
+  return (
+    command !== null &&
+    command.length >= 3 &&
+    command[0] === 'consent' &&
+    (command[1] === 'default' || command[1] === 'update')
+  );
+};
+
+const isConsentUpdateValue = (value: DataLayerValue): boolean =>
+  isConsentCommandValue(value) && toCommandArray(value)?.[1] === 'update';
 
 const isStartEvent = (value: DataLayerValue): boolean => {
   if (!isPlainObject(value)) {
@@ -128,6 +138,18 @@ let instanceCounter = 0;
 // Track active client instances per dataLayer name to warn about potential conflicts
 const activeClientsPerDataLayer = new Map<string, Set<string>>();
 
+// The dataLayer array(s) each initialized client is attached to: the real array and, in
+// debug mode, the tracing proxy around it. Used to tell clients that genuinely share the
+// live dataLayer apart from stale ones (a client that was dropped without teardown, or whose
+// dataLayer was replaced from outside).
+const dataLayersByInstance = new Map<string, Set<unknown>>();
+
+// dataLayer arrays that were created by a kit client rather than existing before any client
+// initialized. The last client to tear down removes such a dataLayer, even when it is not
+// the client that created it. Keyed by the array itself so a stale name can never cause a
+// dataLayer the page owns to be deleted.
+const kitCreatedDataLayers = new WeakSet<object>();
+
 /**
  * Internal implementation of the GTM client.
  * Use {@link createGtmClient} to create instances.
@@ -142,8 +164,22 @@ export class GtmClientImpl implements GtmClient {
     : [normalizeContainer(this.options.containers)];
   private readonly queue: QueuedEntry[] = [];
   private readonly queuedConsentSignatures = new Set<string>();
-  private readonly deliveredConsentSignatures = new Set<string>();
-  private snapshotSignatures: Set<string> | null = null;
+  /**
+   * Consent defaults are idempotent, so an identical default is only ever delivered once.
+   */
+  private readonly deliveredConsentDefaultSignatures = new Set<string>();
+  /**
+   * Consent updates are NOT idempotent over time: grant -> deny -> grant must deliver all
+   * three. Only an update identical to the most recent one is redundant.
+   */
+  private lastConsentUpdateSignature: string | null = null;
+  private consentCommandsDelivered = 0;
+  /**
+   * Values that were already in the dataLayer before init (e.g. rendered by the server),
+   * with how many copies of each. Each copy suppresses exactly one identical push, so a
+   * hydration replay is dropped but later, genuinely repeated events are delivered.
+   */
+  private snapshotSignatures: Map<string, number> | null = null;
   private readonly scriptManager = new ScriptManager({
     instanceId: this.instanceId,
     host: this.options.host,
@@ -272,6 +308,11 @@ export class GtmClientImpl implements GtmClient {
     }
 
     this.dataLayerState = ensureDataLayer(this.resolvedDataLayerName);
+    const attachedDataLayers = new Set<unknown>([this.dataLayerState.dataLayer]);
+    dataLayersByInstance.set(this.instanceId, attachedDataLayers);
+    if (this.dataLayerState.created) {
+      kitCreatedDataLayers.add(this.dataLayerState.dataLayer);
+    }
 
     // Wrap dataLayer with tracing proxy in debug mode
     if (this.options.debug) {
@@ -279,6 +320,10 @@ export class GtmClientImpl implements GtmClient {
         logger: this.logger,
         dataLayerName: this.resolvedDataLayerName
       });
+      attachedDataLayers.add(tracedDataLayer);
+      if (kitCreatedDataLayers.has(this.dataLayerState.dataLayer)) {
+        kitCreatedDataLayers.add(tracedDataLayer);
+      }
       // Update the global reference to use the traced version
       const globalScope = globalThis as Record<string, unknown>;
       globalScope[this.resolvedDataLayerName] = tracedDataLayer;
@@ -405,23 +450,21 @@ export class GtmClientImpl implements GtmClient {
   }
 
   /**
-   * Updates the consent state. Each unique consent state is pushed to the dataLayer.
+   * Updates the consent state. Every change is pushed to the dataLayer in call order.
    *
-   * **Concurrent updates behavior (last-write-wins):**
-   * - All unique consent updates are pushed to the dataLayer in the order they are called
-   * - Duplicate consent updates (same state and options) are deduplicated via signature comparison
+   * **Ordering and de-duplication:**
    * - GTM processes consent commands in order, so the last update for a given key wins
-   * - This is intentional: it allows rapid UI changes to all be recorded while preventing duplicates
+   * - An update identical to the one immediately before it (same state and options) is
+   *   skipped, so a re-rendering consent banner does not flood the dataLayer
+   * - A state that was sent earlier IS sent again once something else was sent in between.
+   *   A visitor who grants, revokes and grants again produces three updates
    *
    * @example
    * ```ts
-   * // These concurrent updates are all pushed (all unique)
-   * client.updateConsent({ ad_storage: 'granted' });       // Pushed
-   * client.updateConsent({ analytics_storage: 'granted' }); // Pushed
-   * client.updateConsent({ ad_storage: 'denied' });        // Pushed (different state)
-   *
-   * // This duplicate is deduplicated
-   * client.updateConsent({ ad_storage: 'denied' });        // Skipped (duplicate)
+   * client.updateConsent({ ad_storage: 'granted' }); // Pushed
+   * client.updateConsent({ ad_storage: 'granted' }); // Skipped (same as the previous update)
+   * client.updateConsent({ ad_storage: 'denied' });  // Pushed
+   * client.updateConsent({ ad_storage: 'granted' }); // Pushed (the visitor changed their mind again)
    * ```
    */
   updateConsent(state: ConsentState, options?: ConsentRegionOptions): void {
@@ -441,8 +484,9 @@ export class GtmClientImpl implements GtmClient {
    * Use this for cleanup in React useEffect, Vue onUnmounted, etc.
    * After teardown, the client cannot be reused - create a new instance instead.
    *
-   * **Warning**: If multiple clients share the same dataLayer name, teardown
-   * will restore the dataLayer snapshot, which may affect other clients.
+   * If other clients are still using the same dataLayer name, the dataLayer itself is left
+   * untouched (only this client's scripts and state are removed); it is restored when the
+   * last client using it tears down.
    *
    * @example React cleanup
    * ```tsx
@@ -458,16 +502,27 @@ export class GtmClientImpl implements GtmClient {
     this.logger.info('Tearing down GTM client instance.', { dataLayerName: this.resolvedDataLayerName });
 
     // Remove this client from active tracking
+    let dataLayerStillInUse = false;
     const activeClients = activeClientsPerDataLayer.get(this.resolvedDataLayerName);
+    dataLayersByInstance.delete(this.instanceId);
     if (activeClients) {
       activeClients.delete(this.instanceId);
 
-      // Warn if other clients are still using this dataLayer (restore may affect them)
+      // Forget clients that are no longer attached to the live dataLayer, so they cannot
+      // keep it pinned forever.
+      const liveDataLayer = (globalThis as Record<string, unknown>)[this.resolvedDataLayerName];
+      for (const otherId of Array.from(activeClients)) {
+        if (!dataLayersByInstance.get(otherId)?.has(liveDataLayer)) {
+          activeClients.delete(otherId);
+          dataLayersByInstance.delete(otherId);
+        }
+      }
+
       if (activeClients.size > 0 && this.dataLayerState) {
+        dataLayerStillInUse = true;
         this.logger.warn(
           `Tearing down GTM client while ${activeClients.size} other instance(s) are still using ` +
-            `the same dataLayer "${this.resolvedDataLayerName}". ` +
-            "The dataLayer will be restored to this client's snapshot, which may affect other clients.",
+            `the same dataLayer "${this.resolvedDataLayerName}"; leaving the dataLayer in place.`,
           { remainingInstances: activeClients.size, dataLayerName: this.resolvedDataLayerName }
         );
       }
@@ -479,12 +534,22 @@ export class GtmClientImpl implements GtmClient {
     }
 
     this.scriptManager.teardown();
-    if (this.dataLayerState) {
+    // Restoring while another client still relies on this dataLayer would wipe the events
+    // it has pushed (and, for a dataLayer this client created, delete it from under them).
+    if (this.dataLayerState && !dataLayerStillInUse) {
       this.dataLayerState.restore();
+
+      const globalScope = globalThis as Record<string, unknown>;
+      const remaining = globalScope[this.resolvedDataLayerName];
+      if (typeof remaining === 'object' && remaining !== null && kitCreatedDataLayers.has(remaining)) {
+        delete globalScope[this.resolvedDataLayerName];
+      }
     }
     this.queue.length = 0;
     this.queuedConsentSignatures.clear();
-    this.deliveredConsentSignatures.clear();
+    this.deliveredConsentDefaultSignatures.clear();
+    this.lastConsentUpdateSignature = null;
+    this.consentCommandsDelivered = 0;
     this.snapshotSignatures = null;
     this.initialized = false;
     this.dataLayerState = null;
@@ -600,7 +665,7 @@ export class GtmClientImpl implements GtmClient {
       dataLayerName: this.resolvedDataLayerName,
       dataLayerSize: this.dataLayerState?.dataLayer.length ?? 0,
       queueSize: this.queue.length,
-      consentCommandsDelivered: this.deliveredConsentSignatures.size,
+      consentCommandsDelivered: this.consentCommandsDelivered,
       containers: this.containers.map((c) => c.id),
       scriptStates: this.scriptManager.getScriptStates(),
       uptimeMs: Date.now() - this.startTimestamp,
@@ -708,23 +773,71 @@ export class GtmClientImpl implements GtmClient {
     }
 
     const snapshot = this.dataLayerState.snapshot ?? [];
-    this.snapshotSignatures = new Set<string>();
+    this.snapshotSignatures = new Map<string, number>();
 
     for (const value of snapshot) {
       const signature = serializeDataLayerValue(value);
       if (signature) {
-        this.snapshotSignatures.add(signature);
-        if (isConsentCommandValue(value)) {
-          this.deliveredConsentSignatures.add(signature);
-        }
+        this.snapshotSignatures.set(signature, (this.snapshotSignatures.get(signature) ?? 0) + 1);
       }
     }
   }
 
+  /**
+   * Returns true (and uses up one copy) when `signature` matches a value that was already
+   * in the dataLayer before init and has not yet been matched by a push.
+   */
+  private consumeSnapshotSignature(signature: string): boolean {
+    const remaining = this.snapshotSignatures?.get(signature);
+    if (!remaining) {
+      return false;
+    }
+
+    if (remaining === 1) {
+      this.snapshotSignatures?.delete(signature);
+    } else {
+      this.snapshotSignatures?.set(signature, remaining - 1);
+    }
+    return true;
+  }
+
+  private isRedundantConsentCommand(value: DataLayerValue, signature: string): boolean {
+    return isConsentUpdateValue(value)
+      ? this.lastConsentUpdateSignature === signature
+      : this.deliveredConsentDefaultSignatures.has(signature);
+  }
+
+  private recordConsentCommand(value: DataLayerValue, signature: string): void {
+    if (isConsentUpdateValue(value)) {
+      this.lastConsentUpdateSignature = signature;
+    } else {
+      this.deliveredConsentDefaultSignatures.add(signature);
+    }
+    this.consentCommandsDelivered++;
+  }
+
+  /** Signature of the most recently queued consent update, or null when none is queued. */
+  private lastQueuedConsentUpdateSignature(): string | null {
+    for (let index = this.queue.length - 1; index >= 0; index--) {
+      const queued = this.queue[index];
+      if (isConsentUpdateValue(queued.value)) {
+        return queued.signature;
+      }
+    }
+    return null;
+  }
+
   private queueValue(value: DataLayerValue): void {
     const signature = isConsentCommandValue(value) ? serializeDataLayerValue(value) : null;
+    const isUpdate = isConsentUpdateValue(value);
 
-    if (signature && this.queuedConsentSignatures.has(signature)) {
+    // Defaults are idempotent: one queued copy is enough. Updates are only redundant when
+    // identical to the update queued immediately before them (see updateConsent).
+    const isDuplicate =
+      signature !== null &&
+      (isUpdate ? this.lastQueuedConsentUpdateSignature() === signature : this.queuedConsentSignatures.has(signature));
+
+    if (isDuplicate) {
       this.logger.debug('Skipping duplicate queued dataLayer value.', { value });
       return;
     }
@@ -743,7 +856,7 @@ export class GtmClientImpl implements GtmClient {
       this.queue.push(entry);
     }
 
-    if (signature) {
+    if (signature && !isUpdate) {
       this.queuedConsentSignatures.add(signature);
     }
   }
@@ -755,19 +868,16 @@ export class GtmClientImpl implements GtmClient {
 
     const signature = existingSignature ?? serializeDataLayerValue(value);
     const isConsentCommand = isConsentCommandValue(value);
-    const seenInSnapshot = signature ? this.snapshotSignatures?.has(signature) : false;
-    const alreadyDeliveredConsent =
-      isConsentCommand && signature ? this.deliveredConsentSignatures.has(signature) : false;
 
-    if (signature && seenInSnapshot) {
+    if (signature && this.consumeSnapshotSignature(signature)) {
       this.logger.debug('Skipping duplicate dataLayer value detected during hydration.', { value });
       if (isConsentCommand) {
-        this.deliveredConsentSignatures.add(signature);
+        this.recordConsentCommand(value, signature);
       }
       return;
     }
 
-    if (isConsentCommand && alreadyDeliveredConsent) {
+    if (isConsentCommand && signature && this.isRedundantConsentCommand(value, signature)) {
       this.logger.debug('Skipping duplicate consent command.', { value });
       return;
     }
@@ -775,9 +885,13 @@ export class GtmClientImpl implements GtmClient {
     // Enforce size limit before pushing to prevent unbounded growth
     this.enforceDataLayerSizeLimit();
 
+    // Consent commands must reach the dataLayer as a gtag `arguments` object; gtm.js ignores
+    // them when they are plain arrays (see toGtagArguments).
+    const outgoing = isConsentCommand && Array.isArray(value) ? toGtagArguments(value) : value;
+
     // Wrap dataLayer push in try/catch to prevent errors from crashing the app
     try {
-      pushToDataLayer(this.dataLayerState, value);
+      pushToDataLayer(this.dataLayerState, outgoing);
     } catch (error) {
       this.logger.error('Failed to push value to dataLayer.', {
         error: error instanceof Error ? error.message : String(error),
@@ -788,7 +902,7 @@ export class GtmClientImpl implements GtmClient {
     }
 
     if (isConsentCommand && signature) {
-      this.deliveredConsentSignatures.add(signature);
+      this.recordConsentCommand(value, signature);
     }
   }
 

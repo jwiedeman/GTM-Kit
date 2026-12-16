@@ -11,6 +11,10 @@
  * - Memory pressure situations
  */
 import { createGtmClient } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Double-Load Scenarios', () => {
   beforeEach(() => {
@@ -56,10 +60,10 @@ describe('Double-Load Scenarios', () => {
 
       // Both events should be in the same data layer
       const client1Events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'from_client1'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'from_client1'
       );
       const client2Events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'from_client2'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'from_client2'
       );
 
       expect(client1Events).toHaveLength(1);
@@ -378,7 +382,7 @@ describe('SSR/Hydration Scenarios', () => {
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
 
       // Should have both default (SSR) and update (CSR)
-      const consentEntries = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent');
+      const consentEntries = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent');
       expect(consentEntries.length).toBe(2);
       expect(consentEntries[0]).toEqual(['consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' }]);
       expect(consentEntries[1]).toEqual(['consent', 'update', { analytics_storage: 'granted' }]);
@@ -423,7 +427,7 @@ describe('SSR/Hydration Scenarios', () => {
 
       // Verify all events in correct order
       const events = dataLayer
-        .filter((e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event)
+        .filter((e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event)
         .map((e) => (e as { event: string }).event);
 
       expect(events).toContain('view_item_list');
@@ -559,9 +563,7 @@ describe('SSR/Hydration Scenarios', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const events = dataLayer
-        .filter(
-          (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event?.includes('_event_')
-        )
+        .filter((e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event?.includes('_event_'))
         .map((e) => (e as { event: string }).event);
 
       // Order should be preserved: SSR events first, then CSR events
@@ -855,7 +857,7 @@ describe('Timing and Lifecycle Edge Cases', () => {
       client.updateConsent({ analytics_storage: 'granted' });
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const consentEntries = dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent');
+      const consentEntries = dataLayer.filter((e) => isCommand(e) && e[0] === 'consent');
 
       expect(consentEntries.length).toBeGreaterThanOrEqual(1);
     });
@@ -873,9 +875,7 @@ describe('Timing and Lifecycle Edge Cases', () => {
       client.updateConsent({ analytics_storage: 'granted' });
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const updateEntry = dataLayer.find(
-        (e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update'
-      ) as unknown[];
+      const updateEntry = dataLayer.find((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'update') as unknown[];
 
       expect(updateEntry).toBeDefined();
       expect(updateEntry[2]).toMatchObject({ analytics_storage: 'granted' });
@@ -913,8 +913,7 @@ describe('Timing and Lifecycle Edge Cases', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const waitForUpdateEntry = dataLayer.find(
-        (e) =>
-          Array.isArray(e) && e[0] === 'consent' && (e[3] as { wait_for_update?: number })?.wait_for_update === 30000
+        (e) => isCommand(e) && e[0] === 'consent' && (e[3] as { wait_for_update?: number })?.wait_for_update === 30000
       );
 
       expect(waitForUpdateEntry).toBeDefined();
@@ -956,7 +955,7 @@ describe('Resource Cleanup Verification', () => {
 
       // Now whenReady should resolve
       const result = await client.whenReady();
-      expect(Array.isArray(result)).toBe(true);
+      expect(isCommand(result)).toBe(true);
 
       client.teardown();
     });
