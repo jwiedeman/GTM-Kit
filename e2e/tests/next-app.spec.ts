@@ -67,7 +67,13 @@ test.describe('Next.js App Router example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { nextAppDataLayer?: unknown[] }).nextAppDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
         : false;
     });
 
@@ -80,14 +86,20 @@ test.describe('Next.js App Router example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { nextAppDataLayer?: unknown[] }).nextAppDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) =>
-              typeof entry === 'object' &&
-              entry !== null &&
-              'event' in entry &&
-              (entry as { event?: string; page_path?: string }).event === 'page_view' &&
-              (entry as { event?: string; page_path?: string }).page_path === '/'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) =>
+                typeof entry === 'object' &&
+                entry !== null &&
+                'event' in entry &&
+                (entry as { event?: string; page_path?: string }).event === 'page_view' &&
+                (entry as { event?: string; page_path?: string }).page_path === '/'
+            )
         : false;
     });
 
@@ -100,13 +112,19 @@ test.describe('Next.js App Router example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { nextAppDataLayer?: unknown[] }).nextAppDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) =>
-              typeof entry === 'object' &&
-              entry !== null &&
-              (entry as { event?: string }).event === 'page_view' &&
-              (entry as { page_path?: string }).page_path?.includes('/pricing')
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) =>
+                typeof entry === 'object' &&
+                entry !== null &&
+                (entry as { event?: string }).event === 'page_view' &&
+                (entry as { page_path?: string }).page_path?.includes('/pricing')
+            )
         : false;
     });
 
@@ -121,13 +139,19 @@ test.describe('Next.js App Router example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { nextAppDataLayer?: unknown[] }).nextAppDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) =>
-              typeof entry === 'object' &&
-              entry !== null &&
-              (entry as { event?: string }).event === 'page_view' &&
-              (entry as { page_path?: string }).page_path?.includes('/products/analytics-suite')
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) =>
+                typeof entry === 'object' &&
+                entry !== null &&
+                (entry as { event?: string }).event === 'page_view' &&
+                (entry as { page_path?: string }).page_path?.includes('/products/analytics-suite')
+            )
         : false;
     });
 
@@ -149,13 +173,19 @@ test.describe('Next.js App Router example', () => {
         return false;
       }
 
-      return layer.some(
-        (entry) =>
-          Array.isArray(entry) &&
-          entry[0] === 'consent' &&
-          entry[1] === 'update' &&
-          (entry[2] as Record<string, string>).analytics_storage === 'granted'
-      );
+      return layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .some(
+          (entry) =>
+            Array.isArray(entry) &&
+            entry[0] === 'consent' &&
+            entry[1] === 'update' &&
+            (entry[2] as Record<string, string>).analytics_storage === 'granted'
+        );
     });
 
     const grantedCookies = await page.context().cookies();
@@ -172,14 +202,21 @@ test.describe('Next.js App Router example', () => {
         return false;
       }
 
-      return layer.filter(Array.isArray).some((entry) => {
-        if (!Array.isArray(entry) || entry[1] !== 'update') {
-          return false;
-        }
+      return layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .filter(Array.isArray)
+        .some((entry) => {
+          if (!Array.isArray(entry) || entry[1] !== 'update') {
+            return false;
+          }
 
-        const state = entry[2] as Record<string, string>;
-        return state.analytics_storage === 'denied' && state.ad_storage === 'denied';
-      });
+          const state = entry[2] as Record<string, string>;
+          return state.analytics_storage === 'denied' && state.ad_storage === 'denied';
+        });
     });
 
     const resetCookies = await page.context().cookies();

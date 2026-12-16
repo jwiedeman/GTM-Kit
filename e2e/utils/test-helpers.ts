@@ -22,7 +22,14 @@ import type { Page, Response } from '@playwright/test';
 export const getDataLayer = async <T>(page: Page, dataLayerName = 'dataLayer'): Promise<T[]> => {
   return page.evaluate((name) => {
     const layer = (window as unknown as Record<string, unknown>)[name];
-    return Array.isArray(layer) ? (layer as T[]) : [];
+    if (!Array.isArray(layer)) {
+      return [];
+    }
+    // gtag commands (consent, ...) are pushed as `arguments` objects, which would cross the
+    // page boundary as plain objects. Hand them to tests as arrays.
+    return layer.map((value) =>
+      Object.prototype.toString.call(value) === '[object Arguments]' ? Array.from(value as ArrayLike<unknown>) : value
+    ) as T[];
   }, dataLayerName);
 };
 
@@ -39,9 +46,15 @@ export const waitForDataLayerEvent = async (
     ({ eventName, dataLayerName }) => {
       const layer = (window as unknown as Record<string, unknown[]>)[dataLayerName];
       if (!Array.isArray(layer)) return false;
-      return layer.some(
-        (entry) => typeof entry === 'object' && entry !== null && (entry as { event?: string }).event === eventName
-      );
+      return layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .some(
+          (entry) => typeof entry === 'object' && entry !== null && (entry as { event?: string }).event === eventName
+        );
     },
     { eventName, dataLayerName },
     { timeout }
@@ -61,7 +74,13 @@ export const waitForConsentEntry = async (
     ({ type, dataLayerName }) => {
       const layer = (window as unknown as Record<string, unknown[]>)[dataLayerName];
       if (!Array.isArray(layer)) return false;
-      return layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === type);
+      return layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === type);
     },
     { type, dataLayerName },
     { timeout }
@@ -80,9 +99,15 @@ export const countDataLayerEvents = async (
     ({ eventName, dataLayerName }) => {
       const layer = (window as unknown as Record<string, unknown[]>)[dataLayerName];
       if (!Array.isArray(layer)) return 0;
-      return layer.filter(
-        (entry) => typeof entry === 'object' && entry !== null && (entry as { event?: string }).event === eventName
-      ).length;
+      return layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .filter(
+          (entry) => typeof entry === 'object' && entry !== null && (entry as { event?: string }).event === eventName
+        ).length;
     },
     { eventName, dataLayerName }
   );
@@ -189,11 +214,7 @@ export const removeAllGtmScripts = async (page: Page): Promise<void> => {
 /**
  * Perform rapid navigation to stress test route tracking
  */
-export const performRapidNavigation = async (
-  page: Page,
-  urls: string[],
-  delayMs = 50
-): Promise<void> => {
+export const performRapidNavigation = async (page: Page, urls: string[], delayMs = 50): Promise<void> => {
   for (const url of urls) {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     if (delayMs > 0) {
@@ -385,7 +406,8 @@ export const checkForMemoryLeaks = async (
   const finalMemory = await getMemoryUsage(page);
   if (!finalMemory) return { leaked: false, growthPercentage: 0 };
 
-  const growthPercentage = ((finalMemory.usedJSHeapSize - initialMemory.usedJSHeapSize) / initialMemory.usedJSHeapSize) * 100;
+  const growthPercentage =
+    ((finalMemory.usedJSHeapSize - initialMemory.usedJSHeapSize) / initialMemory.usedJSHeapSize) * 100;
 
   return {
     leaked: growthPercentage > acceptableGrowthPercentage,
@@ -400,10 +422,7 @@ export const checkForMemoryLeaks = async (
 /**
  * Collect console errors from the page
  */
-export const collectConsoleErrors = async (
-  page: Page,
-  action: () => Promise<void>
-): Promise<string[]> => {
+export const collectConsoleErrors = async (page: Page, action: () => Promise<void>): Promise<string[]> => {
   const errors: string[] = [];
   const handler = (msg: { type: () => string; text: () => string }) => {
     if (msg.type() === 'error') {
@@ -441,10 +460,7 @@ export const collectPageErrors = async (page: Page, action: () => Promise<void>)
 /**
  * Simulate hydration mismatch by modifying DOM before hydration
  */
-export const simulateHydrationMismatch = async (
-  page: Page,
-  containerId: string
-): Promise<void> => {
+export const simulateHydrationMismatch = async (page: Page, containerId: string): Promise<void> => {
   await page.evaluate((id) => {
     // Add an extra script that wasn't in SSR
     const extraScript = document.createElement('script');
@@ -457,10 +473,7 @@ export const simulateHydrationMismatch = async (
 /**
  * Check for hydration warnings in console
  */
-export const checkHydrationWarnings = async (
-  page: Page,
-  action: () => Promise<void>
-): Promise<boolean> => {
+export const checkHydrationWarnings = async (page: Page, action: () => Promise<void>): Promise<boolean> => {
   let hasWarnings = false;
   const handler = (msg: { text: () => string }) => {
     const text = msg.text();
@@ -518,12 +531,11 @@ export const simulateTabSwitch = async (page: Page, awayMs = 1000): Promise<void
 /**
  * Initialize multiple GTM clients (for testing isolation)
  */
-export const initializeMultipleClients = async (
-  page: Page,
-  containerIds: string[]
-): Promise<void> => {
+export const initializeMultipleClients = async (page: Page, containerIds: string[]): Promise<void> => {
   await page.evaluate((ids) => {
-    const GTMKit = (window as unknown as { GTMKit?: { createGtmClient: (opts: { containers: string }) => { init: () => void } } }).GTMKit;
+    const GTMKit = (
+      window as unknown as { GTMKit?: { createGtmClient: (opts: { containers: string }) => { init: () => void } } }
+    ).GTMKit;
     if (!GTMKit) return;
 
     ids.forEach((id) => {
@@ -542,10 +554,9 @@ export const initializeMultipleClients = async (
  */
 export const waitForGtmRequest = async (page: Page, timeout = 10_000): Promise<Response | null> => {
   try {
-    const response = await page.waitForResponse(
-      (response) => response.url().includes('googletagmanager.com'),
-      { timeout }
-    );
+    const response = await page.waitForResponse((response) => response.url().includes('googletagmanager.com'), {
+      timeout
+    });
     return response;
   } catch {
     return null;

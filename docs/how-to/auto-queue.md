@@ -1,5 +1,14 @@
 # Auto-Queue: Eliminating Race Conditions
 
+> **Correction (after 1.2.2).** Earlier versions of this page said events pushed before GTM
+> loads can be lost and that auto-queue "replays" them. Neither is accurate. gtm.js processes
+> everything already in the `dataLayer` array when it loads, in order, so nothing needs to be
+> re-delivered. Up to and including 1.2.2, auto-queue pushed every early event a second time
+> on "replay", which made each of them fire twice. It no longer does. What auto-queue gives
+> you now is visibility: `bufferedCount`, `onReplay(count)` once the `gtm.js` start event is
+> seen, and `onTimeout(count)` if GTM never arrives. The rest of this page still describes the
+> API correctly, but read "replay" as "report".
+
 GTM Kit's auto-queue feature automatically buffers dataLayer events that fire before GTM loads, then replays them in order once GTM is ready. This eliminates race conditions out of the box.
 
 ## The Problem

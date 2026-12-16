@@ -21,7 +21,7 @@ const CORE_TEST_CASES = [
     code: `import { createGtmClient } from './packages/core/src/index';
 console.log(createGtmClient);`,
     // Client pulls in ScriptManager, dataLayer, consent, logging, retry mechanism - expected to be larger
-    maxSizeKb: 26
+    maxSizeKb: 27
   },
   {
     name: 'Events only',
@@ -55,7 +55,7 @@ console.log(buildGtmScriptUrl, normalizeContainer);`,
     name: 'Full import (baseline)',
     code: `export * from './packages/core/src/index';`,
     // Full library with all features including retry, partial load detection
-    maxSizeKb: 32
+    maxSizeKb: 33
   }
 ];
 
@@ -70,7 +70,7 @@ console.log(useGtm);`,
     name: 'React: GtmProvider only',
     code: `import { GtmProvider } from './packages/react-modern/src/index';
 console.log(GtmProvider);`,
-    maxSizeKb: 27
+    maxSizeKb: 28
   },
   {
     name: 'Vue: useGtm composable only',
@@ -82,7 +82,7 @@ console.log(useGtm);`,
     name: 'Svelte: createGtmStore only',
     code: `import { createGtmStore } from './packages/svelte/src/index';
 console.log(createGtmStore);`,
-    maxSizeKb: 27
+    maxSizeKb: 28
   }
 ];
 

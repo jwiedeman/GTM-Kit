@@ -55,7 +55,13 @@ test.describe('Vue 3 App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vueAppDataLayer?: unknown[] }).vueAppDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
         : false;
     });
 
@@ -107,7 +113,13 @@ test.describe('Vue 3 App example', () => {
         await page.waitForFunction(() => {
           const layer = (window as unknown as { vueAppDataLayer?: unknown[] }).vueAppDataLayer;
           return Array.isArray(layer)
-            ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
+            ? layer
+                .map((value) =>
+                  Object.prototype.toString.call(value) === '[object Arguments]'
+                    ? Array.from(value as ArrayLike<unknown>)
+                    : value
+                )
+                .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
             : false;
         });
 

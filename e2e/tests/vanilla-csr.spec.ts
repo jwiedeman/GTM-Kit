@@ -54,7 +54,13 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
         : false;
     });
 
@@ -76,9 +82,15 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'page_view'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'page_view'
+            )
         : false;
     });
 
@@ -108,9 +120,13 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction((count) => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       if (!Array.isArray(layer)) return false;
-      const pageViews = layer.filter(
-        (e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'page_view'
-      );
+      const pageViews = layer
+        .map((value) =>
+          Object.prototype.toString.call(value) === '[object Arguments]'
+            ? Array.from(value as ArrayLike<unknown>)
+            : value
+        )
+        .filter((e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'page_view');
       return pageViews.length > count;
     }, initialPageViews);
 
@@ -137,9 +153,15 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'cta_click'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (e: unknown) => typeof e === 'object' && e !== null && (e as { event?: string }).event === 'cta_click'
+            )
         : false;
     });
 
@@ -157,7 +179,13 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
         : false;
     });
 
@@ -168,7 +196,13 @@ test.describe('Vanilla CSR example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { vanillaDataLayer?: unknown[] }).vanillaDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
         : false;
     });
 
