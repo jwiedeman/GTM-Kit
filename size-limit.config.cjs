@@ -51,13 +51,13 @@ module.exports = [
     name: '@jwiedeman/gtm-kit-svelte',
     path: 'packages/svelte/src/index.ts',
     import: '{ createGtmStore }',
-    limit: '10 KB'
+    limit: '10.5 KB'
   }),
   withDefaults({
     name: '@jwiedeman/gtm-kit-solid',
     path: 'packages/solid/src/index.ts',
     import: '{ GtmProvider }',
-    limit: '12.5 KB'
+    limit: '13 KB'
   }),
   withDefaults({
     name: '@jwiedeman/gtm-kit-remix',

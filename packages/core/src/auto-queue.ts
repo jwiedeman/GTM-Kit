@@ -1,8 +1,12 @@
 /**
  * Auto-queue: Automatic dataLayer buffering for race condition elimination.
  *
- * This module provides automatic buffering of dataLayer pushes that occur before
- * GTM.js loads. Events are captured, stored in order, and replayed once GTM is ready.
+ * This module observes dataLayer pushes that occur before GTM.js loads, so you can see how
+ * many early events there were and be told if GTM never arrives (`onTimeout`).
+ *
+ * It does not need to re-deliver anything: values pushed before GTM loads stay in the
+ * dataLayer array and gtm.js processes all of them, in order, when it loads. `onReplay`
+ * reports how many were captured; they are not pushed a second time.
  *
  * @example
  * ```ts
@@ -14,7 +18,7 @@
  * // Later, events pushed before GTM loads are automatically queued
  * window.dataLayer.push({ event: 'early_event' }); // Buffered!
  *
- * // When GTM loads, all buffered events replay in order
+ * // When GTM loads it processes them from the dataLayer; onReplay reports the count
  * ```
  *
  * @example
@@ -156,8 +160,9 @@ interface BufferedEntry {
  * The auto-queue:
  * 1. Creates the dataLayer if it doesn't exist
  * 2. Intercepts all pushes to capture them in a buffer
- * 3. Detects when GTM.js loads by watching for the 'gtm.js' event
- * 4. Replays all buffered events in order once GTM is ready
+ * 3. Watches for the 'gtm.js' start event
+ * 4. Calls `onReplay` with the number of captured events (they are already in the
+ *    dataLayer and are not pushed again)
  * 5. Removes itself, allowing normal dataLayer operation
  *
  * @param options - Configuration options
@@ -202,7 +207,25 @@ export function installAutoQueue(options: AutoQueueOptions = {}): AutoQueueState
 
   const dataLayer = globalScope[dataLayerName] as DataLayerValue[];
   const buffer: BufferedEntry[] = [];
-  const originalPush = dataLayer.push.bind(dataLayer);
+  // Remember exactly what was installed before us so it can be put back untouched.
+  const hadOwnPush = Object.prototype.hasOwnProperty.call(dataLayer, 'push');
+  const previousPush = dataLayer.push;
+  const originalPush = (...args: DataLayerValue[]): number => previousPush.apply(dataLayer, args);
+
+  // Put the previous push back, but only if ours is still the one installed. If gtm.js (or
+  // anything else) wrapped the function while we were active, removing "ours" would remove
+  // theirs too and GTM would stop seeing pushes. Our wrapper is inert once `active` is false.
+  const restorePush = (): void => {
+    if (dataLayer.push !== interceptedPush) {
+      return;
+    }
+
+    if (hadOwnPush) {
+      dataLayer.push = previousPush;
+    } else {
+      delete (dataLayer as { push?: unknown }).push;
+    }
+  };
 
   let active = true;
   let gtmReady = false;
@@ -213,7 +236,11 @@ export function installAutoQueue(options: AutoQueueOptions = {}): AutoQueueState
   // Check if GTM.js event is present (indicating GTM has loaded)
   const isGtmLoaded = (): boolean => dataLayer.some(isGtmLoadEvent);
 
-  // Replay all buffered events to the dataLayer
+  // Stop buffering and report what was captured.
+  //
+  // Buffered values are NOT pushed again: every one of them was already written to the
+  // dataLayer when it was pushed, and gtm.js processes everything that is in the array
+  // when it loads. Pushing them a second time made every early event fire twice.
   const replay = (): void => {
     if (!active) return;
 
@@ -234,14 +261,9 @@ export function installAutoQueue(options: AutoQueueOptions = {}): AutoQueueState
       replayTimer = null;
     }
 
-    // Restore original push
-    dataLayer.push = originalPush;
+    restorePush();
 
-    // Replay buffered events in order
     const count = buffer.length;
-    for (const entry of buffer) {
-      originalPush(entry.value);
-    }
     buffer.length = 0;
 
     onReplay?.(count);
@@ -267,7 +289,7 @@ export function installAutoQueue(options: AutoQueueOptions = {}): AutoQueueState
       replayTimer = null;
     }
 
-    dataLayer.push = originalPush;
+    restorePush();
     buffer.length = 0;
 
     // Clean up any lingering global buffer reference
@@ -411,6 +433,14 @@ export function attachToInlineBuffer(options: Omit<AutoQueueOptions, 'dataLayerN
 
   // Clean up the global reference
   delete globalScope.__gtmkit_buffer;
+
+  // The inline snippet's wrapper stays on the dataLayer for the life of the page and keeps
+  // appending to its private array. Nothing reads that array after this point, so stop it
+  // growing instead of holding a second copy of every event.
+  if (Array.isArray(inlineBuffer.q)) {
+    inlineBuffer.q.length = 0;
+    inlineBuffer.q.push = () => 0;
+  }
 
   // Install full auto-queue with the same dataLayer name
   // The buffer from the inline script is already in the dataLayer,

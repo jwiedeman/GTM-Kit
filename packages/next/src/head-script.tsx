@@ -1,6 +1,6 @@
 import type React from 'react';
-import { DEFAULT_DATA_LAYER_NAME } from '@jwiedeman/gtm-kit';
-import type { ContainerConfigInput, ScriptAttributes } from '@jwiedeman/gtm-kit';
+import { DEFAULT_DATA_LAYER_NAME, createConsentDefaultsScript } from '@jwiedeman/gtm-kit';
+import type { ConsentRegionOptions, ConsentState, ContainerConfigInput, ScriptAttributes } from '@jwiedeman/gtm-kit';
 import { buildScriptUrl, DEFAULT_GTM_HOST, normalizeContainers } from './internal/container-helpers';
 
 export interface GtmHeadScriptProps {
@@ -9,6 +9,21 @@ export interface GtmHeadScriptProps {
   defaultQueryParams?: Record<string, string | number | boolean>;
   scriptAttributes?: ScriptAttributes;
   dataLayerName?: string;
+  /**
+   * Consent Mode defaults to set inline, before GTM loads.
+   *
+   * Use this instead of calling `setConsentDefaults` from client code when GTM is rendered
+   * by this component: the GTM script starts loading while the HTML is parsed, and client
+   * code only runs after hydration, by which time tags may already have fired.
+   *
+   * @example
+   * ```tsx
+   * <GtmHeadScript containers="GTM-XXXXXX" consentDefaults={consentPresets.eeaDefault} />
+   * ```
+   */
+  consentDefaults?: ConsentState;
+  /** Region and `waitForUpdate` options for `consentDefaults`. */
+  consentDefaultsOptions?: ConsentRegionOptions;
 }
 
 const DEFAULT_ASYNC = true;
@@ -18,7 +33,9 @@ export const GtmHeadScript = ({
   host = DEFAULT_GTM_HOST,
   defaultQueryParams,
   scriptAttributes,
-  dataLayerName = DEFAULT_DATA_LAYER_NAME
+  dataLayerName = DEFAULT_DATA_LAYER_NAME,
+  consentDefaults,
+  consentDefaultsOptions
 }: GtmHeadScriptProps): React.ReactElement => {
   const normalized = normalizeContainers(containers);
 
@@ -26,8 +43,19 @@ export const GtmHeadScript = ({
     throw new Error('At least one GTM container is required to render script tags.');
   }
 
+  const consentScript = consentDefaults
+    ? createConsentDefaultsScript(consentDefaults, consentDefaultsOptions, dataLayerName)
+    : null;
+
   return (
     <>
+      {consentScript ? (
+        <script
+          data-gtm-consent-defaults=""
+          nonce={scriptAttributes?.nonce}
+          dangerouslySetInnerHTML={{ __html: consentScript }}
+        />
+      ) : null}
       {normalized.map((container) => {
         if (!container.id) {
           throw new Error('Container id is required to render GTM script tags.');

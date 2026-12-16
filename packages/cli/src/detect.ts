@@ -72,7 +72,8 @@ const detectPackageManager = (dir: string, pkg: PackageJson | null): FrameworkIn
   // Check lockfiles first (most reliable)
   if (fileExists(dir, 'pnpm-lock.yaml')) return 'pnpm';
   if (fileExists(dir, 'yarn.lock')) return 'yarn';
-  if (fileExists(dir, 'bun.lockb')) return 'bun';
+  // Bun writes a binary bun.lockb up to 1.1 and a text bun.lock from 1.2.
+  if (fileExists(dir, 'bun.lockb') || fileExists(dir, 'bun.lock')) return 'bun';
   if (fileExists(dir, 'package-lock.json')) return 'npm';
 
   // Check packageManager field in package.json
@@ -203,16 +204,20 @@ export const detectFramework = (dir: string = process.cwd()): FrameworkInfo => {
   // Check for React
   if (pkg && getDependencyVersion(pkg, 'react')) {
     const version = getDependencyVersion(pkg, 'react');
-    const majorVersion = parseInt(version?.replace(/^\^|~/, '').split('.')[0] ?? '18', 10);
+    // Take the first number in the range ("^18.2.0", ">=18", "18.x"). Ranges with no
+    // number at all ("latest", "workspace:*", "catalog:") say nothing about the version;
+    // treat them as current React rather than as an old one.
+    const majorMatch = version?.match(/\d+/);
+    const majorVersion = majorMatch ? parseInt(majorMatch[0], 10) : 18;
 
-    // React 16.8+ supports hooks, recommend modern package
-    if (majorVersion >= 16) {
+    // @jwiedeman/gtm-kit-react needs React 18+ (it uses useSyncExternalStore).
+    if (majorVersion >= 18) {
       return {
         framework: 'react',
         version: version?.replace(/^\^|~/, ''),
         packageManager,
         packages: ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-react'],
-        displayName: majorVersion >= 18 ? 'React 18+' : 'React 16.8+',
+        displayName: 'React 18+',
         confidence: 100,
         reason: 'Found "react" in dependencies'
       };
@@ -235,7 +240,11 @@ export const detectFramework = (dir: string = process.cwd()): FrameworkInfo => {
   if (fs.existsSync(srcDir)) {
     try {
       const files = fs.readdirSync(srcDir);
-      if (files.some((f) => f.endsWith('.jsx') || f.endsWith('.tsx'))) {
+      // JSX files only suggest React when no other JSX library is in use.
+      const otherJsxLibrary = ['solid-js', 'preact', '@builder.io/qwik', 'vue', 'svelte'].some(
+        (name) => pkg && getDependencyVersion(pkg, name)
+      );
+      if (!otherJsxLibrary && files.some((f) => f.endsWith('.jsx') || f.endsWith('.tsx'))) {
         return {
           framework: 'react',
           packageManager,

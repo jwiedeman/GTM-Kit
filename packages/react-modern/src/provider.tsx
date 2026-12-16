@@ -248,26 +248,31 @@ export const GtmProvider = ({ config, children, onBeforeInit, onAfterInit }: Gtm
 const GtmProviderInner = ({ config, children, onBeforeInit, onAfterInit }: GtmProviderProps): JSX.Element => {
   const client = useStableClient(config);
 
+  // The client is created once from the first config, so GTM must be initialized once per
+  // mount too. `config` and the callbacks are usually written inline and therefore get a
+  // new identity on every parent render; depending on them made each re-render tear GTM
+  // down (removing the script, resetting the dataLayer) and load it again. Read the values
+  // current at mount time through a ref instead.
+  const mountArgsRef = useRef({ config, onBeforeInit, onAfterInit });
+
   useEffect(() => {
+    const mountArgs = mountArgsRef.current;
+
     // Check for orphaned SSR scripts before initializing
-    warnOnOrphanedSsrScripts(extractContainerIds(config));
+    warnOnOrphanedSsrScripts(extractContainerIds(mountArgs.config));
 
     // Call onBeforeInit hook for consent defaults
-    if (onBeforeInit) {
-      onBeforeInit(client);
-    }
+    mountArgs.onBeforeInit?.(client);
 
     client.init();
 
     // Call onAfterInit hook
-    if (onAfterInit) {
-      onAfterInit(client);
-    }
+    mountArgs.onAfterInit?.(client);
 
     return () => {
       client.teardown();
     };
-  }, [client, config, onBeforeInit, onAfterInit]);
+  }, [client]);
 
   const value = useMemo<GtmContextValue>(
     () => ({

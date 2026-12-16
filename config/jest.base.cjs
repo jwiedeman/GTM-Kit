@@ -17,7 +17,7 @@ const config = {
     }
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
-  setupFilesAfterEnv: [],
+  setupFilesAfterEnv: [require('path').join(__dirname, 'jest.setup.cjs')],
   transform: {
     '^.+\\.(ts|tsx)$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }]
   }

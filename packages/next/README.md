@@ -209,6 +209,26 @@ export function BuyButton() {
 
 ## Consent Mode v2 (GDPR)
 
+**If you render GTM with `<GtmHeadScript>`**, set the defaults on that component. The GTM
+script starts loading while the HTML is parsed; anything you set from client code runs after
+hydration, which can be too late.
+
+```tsx
+// app/layout.tsx
+import { GtmHeadScript } from '@jwiedeman/gtm-kit-next';
+import { consentPresets } from '@jwiedeman/gtm-kit';
+
+<head>
+  <GtmHeadScript
+    containers="GTM-XXXXXX"
+    consentDefaults={consentPresets.eeaDefault}
+    consentDefaultsOptions={{ region: ['EEA'], waitForUpdate: 500 }}
+  />
+</head>;
+```
+
+**If the client loads GTM itself** (no `<GtmHeadScript>`), set defaults before `init()`:
+
 ```tsx
 // app/providers/gtm.tsx
 'use client';

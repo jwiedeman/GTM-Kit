@@ -8,6 +8,10 @@ import { createLogger } from '../logger';
 import { ScriptManager } from '../script-manager';
 import { ensureDataLayer } from '../data-layer';
 import { installAutoQueue, attachToInlineBuffer } from '../auto-queue';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Logger coverage', () => {
   it('binds provided logger functions', () => {
@@ -260,7 +264,7 @@ describe('Client edge cases', () => {
     client.init();
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const consentCommands = dataLayer.filter((item) => Array.isArray(item) && item[0] === 'consent');
+    const consentCommands = dataLayer.filter((item) => isCommand(item) && item[0] === 'consent');
 
     // Should only have one consent command (deduplicated)
     expect(consentCommands.length).toBe(1);
@@ -277,10 +281,10 @@ describe('Client edge cases', () => {
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
 
     // Find indices
-    const consentIndex = dataLayer.findIndex((item) => Array.isArray(item) && item[0] === 'consent');
+    const consentIndex = dataLayer.findIndex((item) => isCommand(item) && item[0] === 'consent');
     const eventIndex = dataLayer.findIndex(
       (item) =>
-        !Array.isArray(item) &&
+        !isCommand(item) &&
         typeof item === 'object' &&
         item !== null &&
         (item as Record<string, unknown>).event === 'regular_event'
@@ -311,7 +315,7 @@ describe('Client edge cases', () => {
       (item) =>
         typeof item === 'object' &&
         item !== null &&
-        !Array.isArray(item) &&
+        !isCommand(item) &&
         (item as Record<string, unknown>).event === 'gtm.js'
     );
 
@@ -335,7 +339,7 @@ describe('Client edge cases', () => {
       (item) =>
         typeof item === 'object' &&
         item !== null &&
-        !Array.isArray(item) &&
+        !isCommand(item) &&
         (item as Record<string, unknown>).event === 'existing_event'
     );
 
@@ -355,7 +359,7 @@ describe('Client edge cases', () => {
     client.init();
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const consentCommands = dataLayer.filter((item) => Array.isArray(item) && item[0] === 'consent');
+    const consentCommands = dataLayer.filter((item) => isCommand(item) && item[0] === 'consent');
 
     // Should only have the original consent command (deduplicated during hydration)
     expect(consentCommands.length).toBe(1);

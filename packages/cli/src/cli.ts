@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* eslint-disable no-console */
 /**
  * GTM Kit CLI - Zero-config setup for Google Tag Manager
@@ -428,8 +427,3 @@ export const run = async (args: string[] = process.argv.slice(2)): Promise<void>
     process.exit(1);
   }
 };
-
-// Run if executed directly
-if (typeof require !== 'undefined' && require.main === module) {
-  run();
-}

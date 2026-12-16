@@ -188,6 +188,10 @@ export const useTrackPageViews = ({
               return;
             }
 
+            // Claim this page view. The effect can run more than once for the same route
+            // before GTM is ready (StrictMode, a re-render with a new buildPayload), and
+            // each run attaches another callback; only the first may push.
+            pendingKeyRef.current = null;
             logFailures(states);
             pushPayload();
           })
@@ -195,6 +199,7 @@ export const useTrackPageViews = ({
             if (!isMountedRef.current || pendingKeyRef.current !== key) {
               return;
             }
+            pendingKeyRef.current = null;
             // eslint-disable-next-line no-console
             console.error('[gtm-kit/next] Error while waiting for GTM readiness.', error);
             pushPayload();
@@ -205,7 +210,18 @@ export const useTrackPageViews = ({
 
       pushPayload();
     },
-    [buildPayload, client, eventName, logFailures, pushEventFn, readinessPromise, skipSamePath, trackHash, trackOnMount, waitForReady]
+    [
+      buildPayload,
+      client,
+      eventName,
+      logFailures,
+      pushEventFn,
+      readinessPromise,
+      skipSamePath,
+      trackHash,
+      trackOnMount,
+      waitForReady
+    ]
   );
 
   useEffect(() => {

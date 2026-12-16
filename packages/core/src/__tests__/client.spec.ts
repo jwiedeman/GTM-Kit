@@ -1,4 +1,8 @@
 import { createGtmClient } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('createGtmClient', () => {
   beforeEach(() => {
@@ -149,7 +153,7 @@ describe('createGtmClient', () => {
     client.init();
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    expect(Array.isArray(dataLayer[1])).toBe(true);
+    expect(isCommand(dataLayer[1])).toBe(true);
     expect(dataLayer[1]).toEqual(['consent', 'default', { ad_storage: 'denied' }, { region: ['EEA'] }]);
   });
 
@@ -262,13 +266,13 @@ describe('createGtmClient', () => {
       (entry) =>
         typeof entry === 'object' &&
         entry !== null &&
-        !Array.isArray(entry) &&
+        !isCommand(entry) &&
         (entry as { event?: string }).event === 'gtm.js'
     );
     expect(startEvents).toHaveLength(1);
 
     const consentCommands = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     );
     expect(consentCommands).toHaveLength(1);
   });
@@ -282,9 +286,7 @@ describe('createGtmClient', () => {
     client.init();
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const defaults = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
-    );
+    const defaults = dataLayer.filter((entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default');
 
     expect(defaults).toHaveLength(1);
   });
@@ -298,9 +300,7 @@ describe('createGtmClient', () => {
     client.updateConsent({ ad_storage: 'granted' });
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const updates = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
-    );
+    const updates = dataLayer.filter((entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update');
 
     expect(updates).toHaveLength(1);
   });
@@ -331,9 +331,7 @@ describe('createGtmClient', () => {
     client.updateConsent({ analytics_storage: 'denied', ad_storage: 'granted' });
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const updates = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
-    );
+    const updates = dataLayer.filter((entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update');
 
     // Should deduplicate despite different property order (signature sorts keys)
     expect(updates).toHaveLength(1);
@@ -358,12 +356,13 @@ describe('createGtmClient', () => {
     }
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const updates = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
-    );
+    const updates = dataLayer.filter((entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update');
 
-    // First and last are identical, so should be deduplicated (4 unique states)
-    expect(updates).toHaveLength(4);
+    // Every change is delivered, including the return to the initial state: dropping it
+    // would leave GTM on { ad_storage: 'denied', analytics_storage: 'granted' } after the
+    // visitor had revoked analytics consent.
+    expect(updates).toHaveLength(5);
+    expect((updates[4] as unknown[])[2]).toEqual({ ad_storage: 'denied', analytics_storage: 'denied' });
   });
 
   it('does not deduplicate consent commands with different options', () => {
@@ -377,9 +376,7 @@ describe('createGtmClient', () => {
     client.updateConsent({ ad_storage: 'granted' }, { region: ['EU'] });
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-    const updates = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
-    );
+    const updates = dataLayer.filter((entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update');
 
     // Different options mean different signatures, so all should be pushed
     expect(updates).toHaveLength(3);
@@ -447,7 +444,7 @@ describe('createGtmClient', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const consentCommand = dataLayer.find(
-        (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default'
+        (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
       );
       expect(consentCommand).toBeDefined();
     });

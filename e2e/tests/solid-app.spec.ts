@@ -6,7 +6,10 @@ const getDataLayer = async <T>(page: Page): Promise<T[]> => {
   return page.evaluate(() => {
     const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
     if (Array.isArray(layer)) {
-      return layer as T[];
+      // gtag commands are `arguments` objects; hand them to the test as arrays.
+      return layer.map((value) =>
+        Object.prototype.toString.call(value) === '[object Arguments]' ? Array.from(value as ArrayLike<unknown>) : value
+      ) as T[];
     }
 
     return [] as T[];
@@ -55,7 +58,13 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'default')
         : false;
     });
 
@@ -123,9 +132,15 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) => typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'page_view'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) => typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'page_view'
+            )
         : false;
     });
 
@@ -137,15 +152,21 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) =>
-              typeof entry === 'object' &&
-              entry !== null &&
-              'event' in entry &&
-              entry.event === 'page_view' &&
-              'page_path' in entry &&
-              entry.page_path === '/products'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) =>
+                typeof entry === 'object' &&
+                entry !== null &&
+                'event' in entry &&
+                entry.event === 'page_view' &&
+                'page_path' in entry &&
+                entry.page_path === '/products'
+            )
         : false;
     });
 
@@ -166,9 +187,15 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) => typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'cta_click'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) => typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'cta_click'
+            )
         : false;
     });
 
@@ -194,9 +221,16 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some(
-            (entry) => typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'add_to_cart'
-          )
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some(
+              (entry) =>
+                typeof entry === 'object' && entry !== null && 'event' in entry && entry.event === 'add_to_cart'
+            )
         : false;
     });
 
@@ -219,7 +253,13 @@ test.describe('SolidJS App example', () => {
     await page.waitForFunction(() => {
       const layer = (window as unknown as { solidDataLayer?: unknown[] }).solidDataLayer;
       return Array.isArray(layer)
-        ? layer.some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
+        ? layer
+            .map((value) =>
+              Object.prototype.toString.call(value) === '[object Arguments]'
+                ? Array.from(value as ArrayLike<unknown>)
+                : value
+            )
+            .some((entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update')
         : false;
     });
 

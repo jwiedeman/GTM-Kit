@@ -40,7 +40,8 @@ describe('generateSetupCode', () => {
       });
 
       expect(files[0].content).toContain('eeaDefault');
-      expect(files[0].content).toContain('consentDefaults');
+      expect(files[0].content).toContain('client.setConsentDefaults(eeaDefault)');
+      expect(files[0].content).toContain('onBeforeInit');
     });
 
     it('handles multiple containers', () => {
@@ -213,16 +214,18 @@ describe('generateSetupCode', () => {
       expect(htmlFile!.content).toContain('noscript');
     });
 
-    it('generates UMD example', () => {
+    it('generates a CDN example that imports the ES module build', () => {
       const files = generateSetupCode({
         framework: 'vanilla',
         containers: 'GTM-ABC1234',
         typescript: true
       });
 
-      const umdFile = files.find((f) => f.filename.includes('umd'));
-      expect(umdFile).toBeDefined();
-      expect(umdFile!.content).toContain('window.GtmKit');
+      const cdnFile = files.find((f) => f.filename.includes('cdn'));
+      expect(cdnFile).toBeDefined();
+      expect(cdnFile!.content).toContain('type="module"');
+      expect(cdnFile!.content).toContain('/dist/index.js');
+      expect(cdnFile!.content).not.toContain('umd');
     });
   });
 
@@ -278,5 +281,44 @@ describe('formatGeneratedCode', () => {
 
     expect(formatted).toContain('a.ts');
     expect(formatted).toContain('b.ts');
+  });
+
+  describe('generated code matches the real adapter APIs', () => {
+    const all = (framework: 'next' | 'react' | 'vue' | 'nuxt' | 'vanilla', extra: Record<string, unknown> = {}) =>
+      generateSetupCode({ framework, containers: 'GTM-ABC1234', typescript: true, includeConsent: true, ...extra })
+        .map((file) => file.content)
+        .join('\n');
+
+    it('never emits props or options the adapters do not have', () => {
+      for (const framework of ['next', 'react', 'vue', 'nuxt', 'vanilla'] as const) {
+        const code = all(framework, { dataLayerName: 'customLayer' });
+        expect(code).not.toMatch(/consentDefaults\s*[:=]/);
+        expect(code).not.toMatch(/trackPageViews\s*:/);
+        expect(code).not.toContain('containerId=');
+        expect(code).not.toContain('<GtmProvider\n      containers=');
+        expect(code).not.toContain('index.umd.js');
+      }
+    });
+
+    it('passes the React provider a config object and the Next tracker a client', () => {
+      const next = all('next');
+      expect(next).toContain('config={gtmConfig}');
+      expect(next).toContain('useTrackPageViews({ client })');
+      expect(next).toContain("<GtmNoScript containers={'GTM-ABC1234'} />");
+      expect(next).toContain('<Suspense');
+      expect(all('react')).toContain('config={gtmConfig}');
+    });
+
+    it('separates every option with a comma when dataLayerName is set', () => {
+      expect(all('vue', { dataLayerName: 'customLayer' })).toContain(
+        "containers: 'GTM-ABC1234',\n  dataLayerName: 'customLayer'"
+      );
+      expect(all('nuxt', { dataLayerName: 'customLayer' })).toContain(
+        "containers: 'GTM-ABC1234',\n    dataLayerName: 'customLayer'"
+      );
+      expect(all('vanilla', { dataLayerName: 'customLayer' })).toContain(
+        "containers: 'GTM-ABC1234',\n  dataLayerName: 'customLayer'"
+      );
+    });
   });
 });

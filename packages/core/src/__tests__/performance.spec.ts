@@ -5,6 +5,10 @@
  * under various load conditions and usage patterns.
  */
 import { createGtmClient } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Performance Benchmarks', () => {
   beforeEach(() => {
@@ -699,7 +703,7 @@ describe('Heap Profiling - Long Running Sessions', () => {
     // Verify deduplication worked - dataLayer should not have 5000 consent entries
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     const consentEntries = dataLayer.filter(
-      (entry) => Array.isArray(entry) && entry[0] === 'consent' && entry[1] === 'update'
+      (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'update'
     );
 
     // Should have only 1 unique consent update (deduplicated)

@@ -108,6 +108,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -137,6 +140,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).not.toHaveBeenCalled();
@@ -168,6 +174,9 @@ describe('Nuxt GTM Module', () => {
       // Simulate route change
       route.fullPath = '/new-path';
       route.path = '/new-path';
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -175,6 +184,56 @@ describe('Nuxt GTM Module', () => {
           event: 'page_view',
           page_path: '/new-path'
         })
+      );
+    });
+
+    it('does not report a hash-only change as a new page', async () => {
+      const route = reactive({ fullPath: '/docs', path: '/docs', query: {} });
+
+      const TestComponent = defineComponent({
+        setup() {
+          useTrackPageViews({ client: mockClient, route });
+          return () => h('div', 'test');
+        }
+      });
+
+      mount(TestComponent);
+      await nextTick();
+      mockClient.push.mockClear();
+
+      route.fullPath = '/docs#installation';
+      await nextTick();
+      await nextTick();
+
+      expect(mockClient.push).not.toHaveBeenCalled();
+    });
+
+    it('reports the title of the page navigated to, not the one navigated from', async () => {
+      const route = reactive({ fullPath: '/one', path: '/one', query: {} });
+      document.title = 'Page One';
+
+      const TestComponent = defineComponent({
+        setup() {
+          useTrackPageViews({ client: mockClient, route });
+          // Stands in for useHead(): the title is applied when the new page renders.
+          return () => {
+            document.title = route.path === '/two' ? 'Page Two' : 'Page One';
+            return h('div', route.path);
+          };
+        }
+      });
+
+      mount(TestComponent);
+      await nextTick();
+      mockClient.push.mockClear();
+
+      route.fullPath = '/two';
+      route.path = '/two';
+      await nextTick();
+      await nextTick();
+
+      expect(mockClient.push).toHaveBeenCalledWith(
+        expect.objectContaining({ page_path: '/two', page_title: 'Page Two' })
       );
     });
 
@@ -228,6 +287,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -256,6 +318,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -284,6 +349,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -318,6 +386,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -329,6 +400,9 @@ describe('Nuxt GTM Module', () => {
       // Change route
       mockClient.push.mockClear();
       route.fullPath = '/new-path';
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -357,6 +431,9 @@ describe('Nuxt GTM Module', () => {
       });
 
       mount(TestComponent);
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(
@@ -370,6 +447,9 @@ describe('Nuxt GTM Module', () => {
       // Change query params
       route.fullPath = '/products?category=clothing';
       route.query = { category: 'clothing' };
+      // Route changes are reported after the render flush plus one tick, so the new
+      // page's title is in place.
+      await nextTick();
       await nextTick();
 
       expect(mockClient.push).toHaveBeenCalledWith(

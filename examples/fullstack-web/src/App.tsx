@@ -191,8 +191,10 @@ const readConsentState = (): Record<string, string> | undefined => {
   }
 
   for (let index = dataLayer.length - 1; index >= 0; index -= 1) {
-    const entry = dataLayer[index];
-    if (Array.isArray(entry) && entry[0] === 'consent') {
+    // Consent commands are `arguments` objects in the dataLayer (the form gtm.js honours),
+    // so read them as array-likes rather than testing Array.isArray.
+    const entry = dataLayer[index] as ArrayLike<unknown> | null | undefined;
+    if (entry && typeof entry === 'object' && entry[0] === 'consent') {
       const state = entry[2];
       if (state && typeof state === 'object') {
         return state as Record<string, string>;

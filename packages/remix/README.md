@@ -258,16 +258,16 @@ export default function App() {
   return (
     <html>
       <head>
-        <GtmScripts containers="GTM-XXXXXX" />
+        {/* Defaults go on GtmScripts: it loads GTM while the HTML is parsed, and
+            onBeforeInit only runs after hydration, which can be too late. */}
+        <GtmScripts
+          containers="GTM-XXXXXX"
+          consentDefaults={consentPresets.eeaDefault}
+          consentDefaultsOptions={{ region: ['EEA'] }}
+        />
       </head>
       <body>
-        <GtmProvider
-          config={{ containers: 'GTM-XXXXXX' }}
-          onBeforeInit={(client) => {
-            // Deny by default for EU users
-            client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
-          }}
-        >
+        <GtmProvider config={{ containers: 'GTM-XXXXXX' }}>
           <Outlet />
           <CookieBanner />
         </GtmProvider>

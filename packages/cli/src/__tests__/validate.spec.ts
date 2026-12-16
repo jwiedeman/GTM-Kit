@@ -1,12 +1,7 @@
 /**
  * @jest-environment node
  */
-import {
-  validateGtmId,
-  validateGtmIds,
-  validateDataLayerName,
-  validateConfig
-} from '../validate';
+import { validateGtmId, validateGtmIds, validateDataLayerName, validateConfig } from '../validate';
 
 describe('validateGtmId', () => {
   describe('valid IDs', () => {
@@ -94,6 +89,12 @@ describe('validateGtmId', () => {
       const result = validateGtmId('DC-123456');
       expect(result.valid).toBe(false);
       expect(result.error).toContain('DoubleClick');
+    });
+
+    it('accepts older container IDs with 4 to 6 characters', () => {
+      for (const id of ['GTM-AB12', 'GTM-ABC12', 'GTM-ABC123']) {
+        expect(validateGtmId(id).valid).toBe(true);
+      }
     });
 
     it('detects too short ID', () => {

@@ -80,14 +80,29 @@ const findExistingScript = (containerId: string): HTMLScriptElement | null => {
     return null;
   }
 
-  const attrSelector = `script[${CONTAINER_ATTR}="${containerId}"]`;
-  const existingWithAttr = document.querySelector(attrSelector);
-  if (existingWithAttr) {
-    return existingWithAttr as HTMLScriptElement;
+  // Compare values instead of building a CSS selector or substring-matching the URL:
+  // a selector breaks on ids containing quotes/brackets, and `src.includes('id=GTM-ABC')`
+  // also matches a different container such as GTM-ABCD.
+  const scripts = Array.from(document.getElementsByTagName('script'));
+
+  const tagged = scripts.find((script) => script.getAttribute(CONTAINER_ATTR) === containerId);
+  if (tagged) {
+    return tagged;
   }
 
-  const scripts = Array.from(document.getElementsByTagName('script'));
-  return scripts.find((script) => script.src.includes(`id=${encodeURIComponent(containerId)}`)) || null;
+  return (
+    scripts.find((script) => {
+      if (!script.src) {
+        return false;
+      }
+
+      try {
+        return new URL(script.src, document.baseURI).searchParams.get('id') === containerId;
+      } catch {
+        return false;
+      }
+    }) || null
+  );
 };
 
 const formatErrorMessage = (event: Event): string => {

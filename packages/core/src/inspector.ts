@@ -44,8 +44,22 @@ export interface InspectorOptions {
 
 const DEFAULT_GLOBAL_KEY = '__gtmKit';
 
+/**
+ * gtag commands (consent, config, ...) sit in the dataLayer as `arguments` objects, older
+ * code may have pushed them as arrays. Read both as an array. Kept local rather than
+ * imported so the inspector entry stays tiny.
+ */
+const asCommand = (value: unknown): unknown[] | null => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  return Object.prototype.toString.call(value) === '[object Arguments]'
+    ? Array.from(value as ArrayLike<unknown>)
+    : null;
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && asCommand(value) === null;
 
 const readDataLayer = (client: GtmClient): DataLayerValue[] => {
   const globalScope = globalThis as unknown as Record<string, unknown>;
@@ -54,8 +68,9 @@ const readDataLayer = (client: GtmClient): DataLayerValue[] => {
 };
 
 const formatEventRow = (entry: DataLayerValue, index: number): Record<string, unknown> => {
-  if (Array.isArray(entry)) {
-    return { '#': index, type: 'gtag', command: entry[0], args: entry.slice(1).length };
+  const command = asCommand(entry);
+  if (command) {
+    return { '#': index, type: 'gtag', command: command[0], args: command.slice(1).length };
   }
   if (isRecord(entry)) {
     const { event, ...rest } = entry;
@@ -93,8 +108,9 @@ const eventName = (value: DataLayerValue): string | null => {
   if (isRecord(value) && typeof value.event === 'string') {
     return value.event;
   }
-  if (Array.isArray(value) && typeof value[0] === 'string') {
-    return value[0];
+  const command = asCommand(value);
+  if (command && typeof command[0] === 'string') {
+    return command[0];
   }
   return null;
 };

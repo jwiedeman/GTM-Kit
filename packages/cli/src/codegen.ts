@@ -66,29 +66,40 @@ interface CodeGenContext {
  */
 const generateNextSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
   const { containerValue, dataLayerName, includeConsent, ext } = ctx;
-  const dataLayerOption = dataLayerName ? `\n    dataLayerName: '${dataLayerName}',` : '';
+  const dataLayerOption = dataLayerName ? `, dataLayerName: '${dataLayerName}'` : '';
+  const consentProp = includeConsent
+    ? '\n      onBeforeInit={(client) => {\n        // Consent defaults must be set before GTM loads\n        client.setConsentDefaults(eeaDefault);\n      }}'
+    : '';
 
   const providerCode = `// app/providers/gtm-provider.${ext}x
 'use client';
 
-import { GtmProvider } from '@jwiedeman/gtm-kit-react';
+import { Suspense } from 'react';
+import { GtmProvider, useGtmClient } from '@jwiedeman/gtm-kit-react';
 import { useTrackPageViews } from '@jwiedeman/gtm-kit-next';
 ${ctx.ext === 'ts' ? "import type { ReactNode } from 'react';\n" : ''}
 ${includeConsent ? `import { eeaDefault } from '@jwiedeman/gtm-kit';\n` : ''}
 ${ctx.ext === 'ts' ? `interface GtmProviderWrapperProps {\n  children: ReactNode;\n}\n` : ''}
+// Defined once, outside the component, so the provider always receives the same object.
+const gtmConfig = { containers: ${containerValue}${dataLayerOption} };
+
 export function GtmProviderWrapper({ children }${ctx.ext === 'ts' ? ': GtmProviderWrapperProps' : ''}) {
   return (
     <GtmProvider
-      containers={${containerValue}}${dataLayerOption}${includeConsent ? '\n      consentDefaults={eeaDefault}' : ''}
+      config={gtmConfig}${consentProp}
     >
-      <PageViewTracker />
+      {/* useSearchParams() needs a Suspense boundary in the App Router */}
+      <Suspense fallback={null}>
+        <PageViewTracker />
+      </Suspense>
       {children}
     </GtmProvider>
   );
 }
 
 function PageViewTracker() {
-  useTrackPageViews();
+  const client = useGtmClient();
+  useTrackPageViews({ client });
   return null;
 }
 `;
@@ -101,7 +112,7 @@ export default function RootLayout({ children }${ctx.ext === 'ts' ? ': { childre
   return (
     <html lang="en">
       <body>
-        <GtmNoScript containerId="${Array.isArray(containerValue) ? containerValue[0] : containerValue.replace(/'/g, '')}" />
+        <GtmNoScript containers={${containerValue}} />
         <GtmProviderWrapper>
           {children}
         </GtmProviderWrapper>
@@ -154,15 +165,22 @@ export function MyButton() {
  */
 const generateNuxtSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
   const { containerValue, dataLayerName, includeConsent, ext } = ctx;
-  const dataLayerOption = dataLayerName ? `\n    dataLayerName: '${dataLayerName}',` : '';
+  const pluginOptions = [
+    `containers: ${containerValue}`,
+    ...(dataLayerName ? [`dataLayerName: '${dataLayerName}'`] : []),
+    ...(includeConsent
+      ? [
+          'onBeforeInit: (client) => {\n      // Consent defaults must be set before GTM loads\n      client.setConsentDefaults(eeaDefault);\n    }'
+        ]
+      : [])
+  ].join(',\n    ');
 
   const pluginCode = `// plugins/gtm.client.${ext}
 import { createNuxtGtmPlugin } from '@jwiedeman/gtm-kit-nuxt';
 ${includeConsent ? `import { eeaDefault } from '@jwiedeman/gtm-kit';\n` : ''}
 export default defineNuxtPlugin((nuxtApp) => {
   createNuxtGtmPlugin(nuxtApp.vueApp, {
-    containers: ${containerValue},${dataLayerOption}
-    trackPageViews: true${includeConsent ? ',\n    consentDefaults: eeaDefault' : ''}
+    ${pluginOptions}
   });
 });
 `;
@@ -247,15 +265,22 @@ const handleClick = () => {
  */
 const generateReactSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
   const { containerValue, dataLayerName, includeConsent, ext } = ctx;
-  const dataLayerOption = dataLayerName ? `\n      dataLayerName: '${dataLayerName}',` : '';
+  const dataLayerOption = dataLayerName ? `, dataLayerName: '${dataLayerName}'` : '';
+  const consentProp = includeConsent
+    ? '\n      onBeforeInit={(client) => {\n        // Consent defaults must be set before GTM loads\n        client.setConsentDefaults(eeaDefault);\n      }}'
+    : '';
+  const configCode = `// Defined once, outside the component, so the provider always receives the same object.
+const gtmConfig = { containers: ${containerValue}${dataLayerOption} };
+`;
 
   const appCode = `// src/App.${ext}x
 import { GtmProvider } from '@jwiedeman/gtm-kit-react';
 ${includeConsent ? `import { eeaDefault } from '@jwiedeman/gtm-kit';\n` : ''}
+${configCode}
 function App() {
   return (
     <GtmProvider
-      containers={${containerValue}}${dataLayerOption}${includeConsent ? '\n      consentDefaults={eeaDefault}' : ''}
+      config={gtmConfig}${consentProp}
     >
       {/* Your app content */}
       <main>
@@ -274,6 +299,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { GtmProvider, useGtmPush } from '@jwiedeman/gtm-kit-react';
 import { useEffect } from 'react';
 ${includeConsent ? `import { eeaDefault } from '@jwiedeman/gtm-kit';\n` : ''}
+${configCode}
 // Automatic page view tracking
 function PageViewTracker() {
   const location = useLocation();
@@ -292,7 +318,7 @@ function PageViewTracker() {
 function App() {
   return (
     <GtmProvider
-      containers={${containerValue}}${dataLayerOption}${includeConsent ? '\n      consentDefaults={eeaDefault}' : ''}
+      config={gtmConfig}${consentProp}
     >
       <BrowserRouter>
         <PageViewTracker />
@@ -373,7 +399,15 @@ export function ContactForm() {
  */
 const generateVueSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
   const { containerValue, dataLayerName, includeConsent, ext } = ctx;
-  const dataLayerOption = dataLayerName ? `\n    dataLayerName: '${dataLayerName}',` : '';
+  const pluginOptions = [
+    `containers: ${containerValue}`,
+    ...(dataLayerName ? [`dataLayerName: '${dataLayerName}'`] : []),
+    ...(includeConsent
+      ? [
+          'onBeforeInit: (client) => {\n    // Consent defaults must be set before GTM loads\n    client.setConsentDefaults(eeaDefault);\n  }'
+        ]
+      : [])
+  ].join(',\n  ');
 
   const mainCode = `// src/main.${ext}
 import { createApp } from 'vue';
@@ -383,7 +417,7 @@ ${includeConsent ? `import { eeaDefault } from '@jwiedeman/gtm-kit';\n` : ''}imp
 const app = createApp(App);
 
 app.use(GtmPlugin, {
-  containers: ${containerValue}${dataLayerOption}${includeConsent ? ',\n  consentDefaults: eeaDefault' : ''}
+  ${pluginOptions}
 });
 
 app.mount('#app');
@@ -493,7 +527,7 @@ const handleSubmit = () => {
  */
 const generateVanillaSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
   const { containerValue, dataLayerName, includeConsent, ext } = ctx;
-  const dataLayerOption = dataLayerName ? `\n  dataLayerName: '${dataLayerName}',` : '';
+  const dataLayerOption = dataLayerName ? `,\n  dataLayerName: '${dataLayerName}'` : '';
 
   const esmCode = `// gtm-setup.${ext}
 import { createGtmClient${includeConsent ? ', eeaDefault' : ''} } from '@jwiedeman/gtm-kit';
@@ -582,15 +616,15 @@ export { gtm };
 </html>
 `;
 
-  const umdCode = `<!-- Alternative: UMD/Script Tag Setup -->
-<!-- Add this in your HTML head -->
-<script src="https://unpkg.com/@jwiedeman/gtm-kit/dist/index.umd.js"></script>
-<script>
-  // GTM Kit is available as window.GtmKit
-  var gtm = GtmKit.createGtmClient({
-    containers: ${containerValue}${dataLayerOption ? dataLayerOption.replace(/\n/g, ' ') : ''}
+  const cdnCode = `<!-- Alternative: no build step, load GTM Kit straight from a CDN -->
+<!-- Add this in your HTML head. The package ships ES modules only (there is no UMD build). -->
+<script type="module">
+  import { createGtmClient${includeConsent ? ', eeaDefault' : ''} } from 'https://unpkg.com/@jwiedeman/gtm-kit/dist/index.js';
+
+  const gtm = createGtmClient({
+    containers: ${containerValue}${dataLayerOption ? dataLayerOption.replace(/\n\s*/g, ' ') : ''}
   });
-${includeConsent ? '\n  // Set consent defaults\n  gtm.setConsentDefaults(GtmKit.eeaDefault);\n' : ''}
+${includeConsent ? '\n  // Set consent defaults BEFORE init\n  gtm.setConsentDefaults(eeaDefault);\n' : ''}
   // Initialize
   gtm.init();
 
@@ -617,9 +651,9 @@ ${includeConsent ? '\n  // Set consent defaults\n  gtm.setConsentDefaults(GtmKit
       description: 'Example HTML with tracking'
     },
     {
-      filename: 'umd-setup.html',
-      content: umdCode,
-      description: 'Alternative UMD/script tag setup'
+      filename: 'cdn-setup.html',
+      content: cdnCode,
+      description: 'Alternative script tag setup, no build step'
     }
   ];
 };

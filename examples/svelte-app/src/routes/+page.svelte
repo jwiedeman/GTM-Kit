@@ -45,7 +45,12 @@
     if (!browser) return;
     const layer = (window as unknown as { svelteDataLayer?: unknown[] }).svelteDataLayer;
     if (Array.isArray(layer)) {
-      layer.push(['consent', 'update', { analytics_storage: 'granted' }]);
+      // Consent commands must be pushed as an `arguments` object (what gtag() does);
+      // gtm.js ignores them when they are plain arrays.
+      (function gtag(..._args: unknown[]) {
+        // eslint-disable-next-line prefer-rest-params
+        layer.push(arguments);
+      })('consent', 'update', { analytics_storage: 'granted' });
       updateSnapshot();
     }
   }

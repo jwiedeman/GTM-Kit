@@ -5,6 +5,10 @@
  * and provides helpful error messages to developers.
  */
 import { createGtmClient } from '../../src';
+import { toCommandArray } from '../../src';
+// gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
+// as a command), so "is this a command?" must accept those as well as arrays.
+const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
 
 describe('Edge Cases and Error Handling', () => {
   beforeEach(() => {
@@ -305,7 +309,7 @@ describe('Edge Cases and Error Handling', () => {
       client.init();
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const consent = dataLayer.find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default') as unknown[];
+      const consent = dataLayer.find((e) => isCommand(e) && e[0] === 'consent' && e[1] === 'default') as unknown[];
 
       expect(consent[2]).toMatchObject({
         ad_storage: 'denied',
@@ -323,7 +327,7 @@ describe('Edge Cases and Error Handling', () => {
       client.init();
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const consent = dataLayer.find((e) => Array.isArray(e) && e[0] === 'consent') as unknown[];
+      const consent = dataLayer.find((e) => isCommand(e) && e[0] === 'consent') as unknown[];
 
       expect(consent[3]).toMatchObject({ region: ['DE', 'FR', 'IT', 'ES'] });
     });
@@ -336,7 +340,7 @@ describe('Edge Cases and Error Handling', () => {
       client.init();
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
-      const consent = dataLayer.find((e) => Array.isArray(e) && e[0] === 'consent') as unknown[];
+      const consent = dataLayer.find((e) => isCommand(e) && e[0] === 'consent') as unknown[];
 
       expect(consent[3]).toMatchObject({ wait_for_update: 500 });
     });
@@ -479,7 +483,7 @@ describe('Edge Cases and Error Handling', () => {
 
       // Successful push should have worked
       const events = (dataLayer as unknown[]).filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event === 'will_succeed'
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event === 'will_succeed'
       );
       expect(events).toHaveLength(1);
 
@@ -670,7 +674,7 @@ describe('Edge Cases and Error Handling', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const events = dataLayer.filter(
-        (e) => typeof e === 'object' && !Array.isArray(e) && (e as { event?: string }).event?.startsWith('event_')
+        (e) => typeof e === 'object' && !isCommand(e) && (e as { event?: string }).event?.startsWith('event_')
       );
 
       expect(events).toHaveLength(3);
@@ -786,7 +790,7 @@ describe('Edge Cases and Error Handling', () => {
 
       const states = await client.whenReady();
       expect(states).toBeDefined();
-      expect(Array.isArray(states)).toBe(true);
+      expect(isCommand(states)).toBe(true);
     });
   });
 

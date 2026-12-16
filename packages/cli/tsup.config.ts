@@ -11,13 +11,12 @@ export default defineConfig([
   },
   // CLI binary
   {
-    entry: ['src/cli.ts'],
+    // The shebang lives in src/bin.ts; tsup keeps it and marks the output executable.
+    // Do not also add it as a banner: two `#!` lines are a syntax error on line 2.
+    entry: ['src/bin.ts'],
     format: ['esm'],
     dts: false,
     clean: false,
-    sourcemap: false,
-    banner: {
-      js: '#!/usr/bin/env node'
-    }
+    sourcemap: false
   }
 ]);

@@ -1,4 +1,4 @@
-import { createContext, useContext, onCleanup, ErrorBoundary, type JSX } from 'solid-js';
+import { createContext, useContext, onCleanup, splitProps, ErrorBoundary, type JSX } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import {
   createGtmClient,
@@ -109,15 +109,14 @@ export function GtmProvider(props: GtmProviderProps): JSX.Element {
   const onBeforeInit = props.onBeforeInit;
   const onAfterInit = props.onAfterInit;
 
-  // Extract client options (everything except children and lifecycle hooks)
-  const clientOptions: CreateGtmClientOptions = {
-    containers: props.containers,
-    ...(props.dataLayerName && { dataLayerName: props.dataLayerName }),
-    ...(props.host && { host: props.host }),
-    ...(props.scriptAttributes && { scriptAttributes: props.scriptAttributes })
-  };
+  // Everything except children and the provider's own lifecycle props is a client option
+  // and must reach createGtmClient. Listing options by hand here used to drop most of them
+  // (defaultQueryParams, debug, logger, retry, onScriptError, ...), so a provider configured
+  // with a GTM environment (gtm_auth / gtm_preview) silently loaded the live container.
+  // splitProps keeps `children` as a getter, which Solid needs for reactivity.
+  const [, clientOptions] = splitProps(props, ['children', 'autoInit', 'onBeforeInit', 'onAfterInit']);
 
-  const client = createGtmClient(clientOptions);
+  const client = createGtmClient({ ...clientOptions } as CreateGtmClientOptions);
 
   const [state, setState] = createStore<{ initialized: boolean }>({
     initialized: false
