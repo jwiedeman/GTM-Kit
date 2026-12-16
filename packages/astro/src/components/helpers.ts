@@ -7,7 +7,8 @@ import {
   buildGtmScriptUrl,
   buildGtmNoscriptUrl
 } from '@jwiedeman/gtm-kit';
-import type { ContainerConfigInput, ScriptAttributes } from '@jwiedeman/gtm-kit';
+import { createConsentDefaultsScript } from '@jwiedeman/gtm-kit';
+import type { ConsentRegionOptions, ConsentState, ContainerConfigInput, ScriptAttributes } from '@jwiedeman/gtm-kit';
 
 // Re-export for convenience
 export {
@@ -55,6 +56,14 @@ export interface GtmScriptConfig {
   defaultQueryParams?: Record<string, string | number | boolean>;
   scriptAttributes?: ScriptAttributes;
   dataLayerName?: string;
+  /**
+   * Consent Mode defaults to set inline, ahead of the GTM snippet (used by
+   * `generateGtmScript`). The snippet loads GTM as soon as it runs, so defaults set from
+   * client code afterwards can arrive after tags have already fired.
+   */
+  consentDefaults?: ConsentState;
+  /** Region and `waitForUpdate` options for `consentDefaults`. */
+  consentDefaultsOptions?: ConsentRegionOptions;
 }
 
 export interface ScriptTagData {
@@ -151,7 +160,14 @@ export const generateScriptTags = (config: GtmScriptConfig): ScriptTagData[] => 
  * For the noscript fallback, use `generateNoscriptTags()` separately.
  */
 export const generateGtmScript = (config: Omit<GtmScriptConfig, 'scriptAttributes'>): string => {
-  const { containers, host = DEFAULT_GTM_HOST, defaultQueryParams, dataLayerName = DEFAULT_DATA_LAYER_NAME } = config;
+  const {
+    containers,
+    host = DEFAULT_GTM_HOST,
+    defaultQueryParams,
+    dataLayerName = DEFAULT_DATA_LAYER_NAME,
+    consentDefaults,
+    consentDefaultsOptions
+  } = config;
 
   const normalized = normalizeContainers(containers);
 
@@ -163,8 +179,13 @@ export const generateGtmScript = (config: Omit<GtmScriptConfig, 'scriptAttribute
     throw new Error(`Invalid dataLayerName: "${dataLayerName}". Must be a valid JavaScript identifier.`);
   }
 
+  // Consent defaults go first: they must be in the dataLayer before GTM starts.
+  const consentPrefix = consentDefaults
+    ? `${createConsentDefaultsScript(consentDefaults, consentDefaultsOptions, dataLayerName)}\n`
+    : '';
+
   // Generate one standard snippet per container
-  return normalized
+  const snippets = normalized
     .map((container) => {
       if (!container.id) {
         throw new Error('Container id is required.');
@@ -191,6 +212,8 @@ export const generateGtmScript = (config: Omit<GtmScriptConfig, 'scriptAttribute
       );
     })
     .join('\n');
+
+  return consentPrefix + snippets;
 };
 
 export interface NoscriptTagData {
