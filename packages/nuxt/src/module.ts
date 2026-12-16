@@ -1,4 +1,4 @@
-import { ref, watch, onMounted, type App } from 'vue';
+import { nextTick, ref, watch, onMounted, type App } from 'vue';
 import { type GtmClient } from '@jwiedeman/gtm-kit';
 import {
   GtmPlugin,
@@ -196,9 +196,16 @@ export const useTrackPageViews = (options: TrackPageViewsOptions): void => {
 
   const lastTrackedPath = ref<string>('');
 
+  // `fullPath` includes the hash. A hash-only change (an in-page anchor) is not a new page,
+  // so it must neither be reported as one nor change the path that is reported.
+  const withoutHash = (value: string): string => {
+    const hashIndex = value.indexOf('#');
+    return hashIndex === -1 ? value : value.slice(0, hashIndex);
+  };
+
   const getPagePath = (): string => {
     if (includeQueryParams) {
-      return route.fullPath;
+      return withoutHash(route.fullPath);
     }
     return route.path;
   };
@@ -236,12 +243,19 @@ export const useTrackPageViews = (options: TrackPageViewsOptions): void => {
     }
   });
 
-  // Watch for route changes
+  // Watch for route changes.
+  //
+  // Timing matters for `page_title`: a watcher runs before the new page has rendered by
+  // default, so `document.title` would still be the PREVIOUS page's title. Wait until
+  // after the render flush, then one more tick so the head (useHead / <title>) is applied.
   watch(
-    () => route.fullPath,
+    () => getPagePath(),
     () => {
-      trackPageView();
-    }
+      void nextTick(() => {
+        trackPageView();
+      });
+    },
+    { flush: 'post' }
   );
 };
 
