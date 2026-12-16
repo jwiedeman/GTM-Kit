@@ -7,6 +7,7 @@ import { GtmScripts } from '../scripts';
 
 // Mock the core package
 jest.mock('@jwiedeman/gtm-kit', () => ({
+  createConsentDefaultsScript: jest.requireActual('@jwiedeman/gtm-kit').createConsentDefaultsScript,
   createNoscriptMarkup: jest.fn(() => '<noscript><iframe src="test"></iframe></noscript>')
 }));
 
@@ -46,6 +47,27 @@ describe('GtmScripts', () => {
     const script = container.querySelector('script');
     expect(script?.getAttribute('nonce')).toBe('test-nonce-123');
     expect(script?.innerHTML).toContain("j.nonce='test-nonce-123'");
+  });
+
+  it('sets consent defaults before the GTM snippet when asked', () => {
+    const { container } = render(
+      <GtmScripts
+        containers="GTM-ABC123"
+        consentDefaults={{ ad_storage: 'denied' }}
+        consentDefaultsOptions={{ waitForUpdate: 500 }}
+      />
+    );
+
+    const code = container.querySelector('script')?.innerHTML ?? '';
+    const consentIndex = code.indexOf('"consent","default"');
+    expect(consentIndex).toBeGreaterThan(-1);
+    expect(consentIndex).toBeLessThan(code.indexOf("'gtm.start'"));
+    expect(code).toContain('"wait_for_update":500');
+  });
+
+  it('emits no consent command by default', () => {
+    const { container } = render(<GtmScripts containers="GTM-ABC123" />);
+    expect(container.querySelector('script')?.innerHTML).not.toContain('"consent"');
   });
 
   it('renders noscript fallback', () => {

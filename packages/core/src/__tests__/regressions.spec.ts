@@ -1,4 +1,4 @@
-import { createGtmClient, installAutoQueue, toCommandArray } from '../../src';
+import { createConsentDefaultsScript, createGtmClient, installAutoQueue, toCommandArray } from '../../src';
 // gtag commands sit in the dataLayer as `arguments` objects (the only form gtm.js treats
 // as a command), so "is this a command?" must accept those as well as arrays.
 const isCommand = (value: unknown): value is unknown[] => toCommandArray(value) !== null;
@@ -302,6 +302,60 @@ describe('regressions', () => {
 
       second.teardown();
       expect(globalScope.dataLayer).toBeUndefined();
+    });
+  });
+
+  describe('createConsentDefaultsScript', () => {
+    const run = (script: string): void => {
+      // The script is meant to be inlined into a page; evaluate it the same way.
+      new Function(script)();
+    };
+
+    it('pushes the defaults as a gtag arguments object, creating the dataLayer if needed', () => {
+      run(createConsentDefaultsScript({ ad_storage: 'denied', analytics_storage: 'denied' }, { waitForUpdate: 500 }));
+
+      const entry = getDataLayer()[0];
+      expect(Object.prototype.toString.call(entry)).toBe('[object Arguments]');
+      expect(Array.from(entry as ArrayLike<unknown>)).toEqual([
+        'consent',
+        'default',
+        { ad_storage: 'denied', analytics_storage: 'denied' },
+        { wait_for_update: 500 }
+      ]);
+    });
+
+    it('is not repeated when the client later sets the same defaults', () => {
+      run(createConsentDefaultsScript({ ad_storage: 'denied' }));
+
+      const client = createGtmClient({ containers: 'GTM-INLINE1' });
+      client.setConsentDefaults({ ad_storage: 'denied' });
+      client.init();
+
+      expect(getDataLayer().filter((value) => toCommandArray(value)?.[0] === 'consent')).toHaveLength(1);
+      client.teardown();
+    });
+
+    it('supports a custom dataLayer name and rejects one that is not an identifier', () => {
+      run(createConsentDefaultsScript({ ad_storage: 'granted' }, undefined, 'customLayer'));
+      expect(getDataLayer('customLayer')).toHaveLength(1);
+      delete globalScope.customLayer;
+
+      expect(() => createConsentDefaultsScript({ ad_storage: 'granted' }, undefined, "x'];alert(1);//")).toThrow(
+        /Invalid dataLayer name/
+      );
+    });
+
+    it('cannot close the script element it is rendered into', () => {
+      const script = createConsentDefaultsScript({ ad_storage: 'denied' }, { region: ['</script><script>alert(1)//'] });
+      expect(script).not.toContain('</script');
+      run(script);
+      const options = Array.from(getDataLayer()[0] as ArrayLike<unknown>)[3] as { region: string[] };
+      expect(options.region).toEqual(['</script><script>alert(1)//']);
+    });
+
+    it('validates the consent state', () => {
+      expect(() => createConsentDefaultsScript({} as never)).toThrow();
+      expect(() => createConsentDefaultsScript({ ad_storage: 'maybe' } as never)).toThrow();
     });
   });
 });

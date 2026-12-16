@@ -1,5 +1,12 @@
 import React from 'react';
-import { createNoscriptMarkup, type ContainerConfigInput, type ContainerDescriptor } from '@jwiedeman/gtm-kit';
+import {
+  createConsentDefaultsScript,
+  createNoscriptMarkup,
+  type ConsentRegionOptions,
+  type ConsentState,
+  type ContainerConfigInput,
+  type ContainerDescriptor
+} from '@jwiedeman/gtm-kit';
 
 /**
  * Escape a string for safe use in JavaScript string literals.
@@ -43,6 +50,18 @@ export interface GtmScriptsProps {
    * Script attributes (e.g., nonce for CSP).
    */
   scriptAttributes?: Record<string, string>;
+
+  /**
+   * Consent Mode defaults to set inline, before the GTM snippet runs.
+   *
+   * Use this instead of calling `setConsentDefaults` from `onBeforeInit`: this component
+   * loads GTM while the HTML is parsed, and `onBeforeInit` only runs after hydration, by
+   * which time tags may already have fired.
+   */
+  consentDefaults?: ConsentState;
+
+  /** Region and `waitForUpdate` options for `consentDefaults`. */
+  consentDefaultsOptions?: ConsentRegionOptions;
 }
 
 /**
@@ -121,7 +140,9 @@ export function GtmScripts({
   containers,
   host = 'https://www.googletagmanager.com',
   dataLayerName = 'dataLayer',
-  scriptAttributes = {}
+  scriptAttributes = {},
+  consentDefaults,
+  consentDefaultsOptions
 }: GtmScriptsProps): React.ReactElement {
   // Validate dataLayerName is a valid JavaScript identifier
   if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(dataLayerName)) {
@@ -143,7 +164,12 @@ export function GtmScripts({
   const safeNonce = safeScriptAttributes.nonce ? escapeJsString(safeScriptAttributes.nonce) : '';
 
   // Generate inline script for dataLayer initialization and GTM loading
+  const consentScript = consentDefaults
+    ? createConsentDefaultsScript(consentDefaults, consentDefaultsOptions, dataLayerName)
+    : '';
+
   const inlineScript = `
+    ${consentScript}
     window['${safeDataLayerName}'] = window['${safeDataLayerName}'] || [];
     ${containerConfigs
       .map((config) => {

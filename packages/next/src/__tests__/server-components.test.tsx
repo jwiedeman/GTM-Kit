@@ -15,6 +15,30 @@ describe('Next.js server helpers', () => {
       expect(markup).toContain('async=""');
     });
 
+    it('renders consent defaults inline, before the GTM script, when asked', () => {
+      const markup = renderToStaticMarkup(
+        <GtmHeadScript
+          containers="GTM-CONSENT"
+          consentDefaults={{ ad_storage: 'denied', analytics_storage: 'denied' }}
+          consentDefaultsOptions={{ waitForUpdate: 500 }}
+          scriptAttributes={{ nonce: 'nonce-abc' }}
+        />
+      );
+
+      const consentIndex = markup.indexOf('data-gtm-consent-defaults');
+      const gtmIndex = markup.indexOf('data-gtm-container-id="GTM-CONSENT"');
+      expect(consentIndex).toBeGreaterThan(-1);
+      expect(consentIndex).toBeLessThan(gtmIndex);
+      expect(markup).toContain('"consent","default"');
+      expect(markup).toContain('"wait_for_update":500');
+      // The inline script needs the CSP nonce too, or a nonce-based policy blocks it.
+      expect(markup.match(/nonce="nonce-abc"/g)).toHaveLength(2);
+    });
+
+    it('renders no consent script by default', () => {
+      expect(renderToStaticMarkup(<GtmHeadScript containers="GTM-TEST" />)).not.toContain('data-gtm-consent-defaults');
+    });
+
     it('applies custom host, query params, and attributes', () => {
       const markup = normalizeMarkup(
         renderToStaticMarkup(
@@ -48,9 +72,7 @@ describe('Next.js server helpers', () => {
       );
 
       expect(markup).toContain('src="https://tags.example.com/gtm.js?id=GTM-ONE&amp;l=customLayer"');
-      expect(markup).toContain(
-        'src="https://tags.example.com/gtm.js?id=GTM-TWO&amp;env=prod&amp;l=customLayer"'
-      );
+      expect(markup).toContain('src="https://tags.example.com/gtm.js?id=GTM-TWO&amp;env=prod&amp;l=customLayer"');
     });
   });
 
@@ -93,9 +115,7 @@ describe('Next.js server helpers', () => {
       );
 
       expect(markup).toContain('src="https://tags.example.com/ns.html?id=GTM-A&amp;l=customLayer"');
-      expect(markup).toContain(
-        'src="https://tags.example.com/ns.html?id=GTM-B&amp;env=staging&amp;l=customLayer"'
-      );
+      expect(markup).toContain('src="https://tags.example.com/ns.html?id=GTM-B&amp;env=staging&amp;l=customLayer"');
     });
   });
 });

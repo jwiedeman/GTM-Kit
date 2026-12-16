@@ -36,6 +36,7 @@ export {
   buildConsentCommand,
   consent,
   createConsentDefaultsCommand,
+  createConsentDefaultsScript,
   createConsentUpdateCommand,
   toCommandArray
 } from './consent';

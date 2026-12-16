@@ -240,6 +240,50 @@ export const createConsentDefaultsCommand = (state: ConsentState, options?: Cons
 export const createConsentUpdateCommand = (state: ConsentState, options?: ConsentRegionOptions): DataLayerValue =>
   createConsentCommandValue({ command: CONSENT_UPDATE, state, options });
 
+/**
+ * Builds a small inline script that sets Consent Mode defaults, for rendering into the
+ * `<head>` of a server-rendered page BEFORE the GTM snippet.
+ *
+ * Why: when GTM is loaded from server-rendered HTML it starts during HTML parsing. Consent
+ * defaults set from client code (a provider's `onBeforeInit`, an effect) run after
+ * hydration, which is too late: tags may already have fired without them. This script runs
+ * synchronously, first.
+ *
+ * The output is safe to place in a `<script>` element: the state is validated, the
+ * dataLayer name must be a plain identifier, and `<` is escaped so the payload cannot end
+ * the script element.
+ *
+ * @example
+ * ```ts
+ * const script = createConsentDefaultsScript(consentPresets.eeaDefault, { waitForUpdate: 500 });
+ * // <script>{script}</script> ... then the GTM snippet
+ * ```
+ */
+export const createConsentDefaultsScript = (
+  state: ConsentState,
+  options?: ConsentRegionOptions,
+  dataLayerName = 'dataLayer'
+): string => {
+  if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(dataLayerName)) {
+    throw new Error(
+      `Invalid dataLayer name: "${dataLayerName}". ` + 'DataLayer names must be valid JavaScript identifiers.'
+    );
+  }
+
+  const [, , ...payload] = buildConsentCommand({ command: CONSENT_DEFAULT, state, options });
+  const json = JSON.stringify(payload)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+  // Pushed through a function so the entry is an `arguments` object, the only form gtm.js
+  // treats as a consent command.
+  return (
+    `window.${dataLayerName}=window.${dataLayerName}||[];` +
+    `(function(){window.${dataLayerName}.push(arguments)}).apply(null,["consent","default"].concat(${json}));`
+  );
+};
+
 export const consent = {
   buildConsentCommand,
   createConsentDefaultsCommand,
