@@ -48,17 +48,17 @@ pushEvent(gtm, 'purchase', { value: 49.99, currency: 'USD' });
 
 ## Features
 
-| Feature                 | Description                           |
-| ----------------------- | ------------------------------------- |
-| **Zero Dependencies**   | No bloat - just what you need         |
-| **3.7KB Gzipped**       | Minimal impact on bundle size         |
-| **Auto-Queue**          | Automatic buffering eliminates races  |
-| **SSR-Safe**            | Works with server-side rendering      |
-| **Consent Mode v2**     | Built-in GDPR compliance support      |
-| **Multiple Containers** | Load multiple GTM containers          |
-| **Custom DataLayer**    | Use custom dataLayer names            |
-| **CSP Support**         | Content Security Policy nonce support |
-| **TypeScript**          | Full type definitions included        |
+| Feature                 | Description                            |
+| ----------------------- | -------------------------------------- |
+| **Zero Dependencies**   | No bloat - just what you need          |
+| **3.7KB Gzipped**       | Minimal impact on bundle size          |
+| **Auto-Queue**          | See early events; alert if GTM blocked |
+| **SSR-Safe**            | Works with server-side rendering       |
+| **Consent Mode v2**     | Built-in GDPR compliance support       |
+| **Multiple Containers** | Load multiple GTM containers           |
+| **Custom DataLayer**    | Use custom dataLayer names             |
+| **CSP Support**         | Content Security Policy nonce support  |
+| **TypeScript**          | Full type definitions included         |
 
 ---
 
@@ -174,9 +174,13 @@ const noscriptHtml = createNoscriptMarkup('GTM-XXXXXX');
 
 ---
 
-## Auto-Queue (Race Condition Protection)
+## Auto-Queue (Early-Event Visibility)
 
-Automatically buffer events that fire before GTM loads, then replay them in order:
+Events pushed before GTM loads are not lost: they stay in the dataLayer and gtm.js processes
+all of them, in order, when it loads. Auto-queue does not re-deliver anything (versions up
+to 1.2.2 pushed each early event a second time, which made it fire twice). Use it to see
+how many events fired early and to be told when GTM never arrives, for example because an
+ad blocker stopped it:
 
 ```ts
 import { installAutoQueue, createGtmClient } from '@jwiedeman/gtm-kit';
@@ -184,12 +188,11 @@ import { installAutoQueue, createGtmClient } from '@jwiedeman/gtm-kit';
 // Install FIRST - captures all dataLayer pushes
 installAutoQueue();
 
-// Events before GTM loads are buffered
-window.dataLayer.push({ event: 'early_event' }); // Buffered!
+// Events before GTM loads are counted (and are already in the dataLayer)
+window.dataLayer.push({ event: 'early_event' });
 
-// When GTM loads, everything replays automatically
 const client = createGtmClient({ containers: 'GTM-XXXXXX' });
-client.init(); // Buffer replays, GTM processes all events
+client.init(); // GTM processes everything in the dataLayer when it loads
 ```
 
 **For earliest possible protection**, embed in your HTML `<head>`:
@@ -209,8 +212,8 @@ installAutoQueue({
   pollInterval: 50, // Check interval (ms)
   timeout: 30000, // Max wait time (ms)
   maxBufferSize: 1000, // Prevent memory issues
-  onReplay: (count) => console.log(`Replayed ${count} events`),
-  onTimeout: (count) => console.warn(`GTM slow, ${count} waiting`)
+  onReplay: (count) => console.log(`${count} events were pushed before GTM started`),
+  onTimeout: (count) => console.warn(`GTM has not started; ${count} events are waiting`)
 });
 ```
 

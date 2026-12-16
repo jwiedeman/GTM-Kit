@@ -47,7 +47,7 @@ Everything you need for production GTM implementations, out of the box:
 
 | Feature                 | Description                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------- |
-| **Auto-Queue**          | Buffers events fired before GTM loads, replays them in order. Zero race conditions. |
+| **Auto-Queue**          | Counts events pushed before GTM loads and tells you if GTM never arrives.           |
 | **Consent Mode v2**     | Granular GDPR compliance with presets for all-granted, all-denied, or mixed states. |
 | **StrictMode-Safe**     | No double-fires in React development mode. Handled automatically.                   |
 | **SSR/SSG Ready**       | Works with Next.js, Nuxt, Remix, SvelteKit - no hydration mismatches.               |
@@ -66,16 +66,20 @@ Everything you need for production GTM implementations, out of the box:
 | **waitForUpdate**    | Hold tags until explicit consent arrives.                              |
 | **CMP Integration**  | Bridge any consent platform with typed helpers.                        |
 
-### Auto-Queue (Race Condition Elimination)
+### Auto-Queue (Early-Event Visibility)
 
-| Feature                 | Description                                            |
-| ----------------------- | ------------------------------------------------------ |
-| **Automatic Buffering** | Captures dataLayer pushes before GTM loads.            |
-| **Order Preservation**  | Events replay in exact order they were pushed.         |
-| **GTM Detection**       | Auto-detects when GTM.js loads via `gtm.js` event.     |
-| **Inline Script**       | Minimal `<head>` script for earliest possible capture. |
-| **Configurable**        | Poll interval, timeout, max buffer size, callbacks.    |
-| **Self-Cleaning**       | Removes interceptor after replay - zero overhead.      |
+Events pushed before GTM loads are not lost: they sit in the dataLayer and gtm.js processes
+all of them, in order, when it loads. Auto-queue does not re-deliver anything. It tells you
+how many early events there were and whether GTM ever showed up.
+
+| Feature               | Description                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| **Early-Event Count** | `bufferedCount` and `onReplay(count)` for pushes before GTM.   |
+| **Blocked-GTM Alert** | `onTimeout(count)` when GTM has not started after the timeout. |
+| **GTM Detection**     | Detects the `gtm.js` start event.                              |
+| **Inline Script**     | Minimal `<head>` script for earliest possible capture.         |
+| **Configurable**      | Poll interval, timeout, max buffer size, callbacks.            |
+| **Self-Cleaning**     | Removes its interceptor once GTM has started.                  |
 
 ### Developer Experience
 

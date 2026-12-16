@@ -8,7 +8,7 @@ on:
 
 jobs:
   playwright:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # pinned: the Playwright version in use has no browser build for 26.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
