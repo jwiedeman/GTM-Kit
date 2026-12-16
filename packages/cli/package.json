@@ -29,8 +29,8 @@
   },
   "type": "module",
   "bin": {
-    "gtm-kit": "./dist/cli.js",
-    "gtm-kit-init": "./dist/cli.js"
+    "gtm-kit": "./dist/bin.js",
+    "gtm-kit-init": "./dist/bin.js"
   },
   "main": "dist/index.cjs",
   "module": "dist/index.js",
