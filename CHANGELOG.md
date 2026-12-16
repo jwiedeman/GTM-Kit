@@ -1,3 +1,18 @@
+# [1.3.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.2.2...v1.3.0) (2026-12-16)
+
+### Bug Fixes
+
+- **adapters:** stop react re-initialising GTM, forward solid options, widen peers ([bc16721](https://github.com/jwiedeman/GTM-Kit/commit/bc1672175cc140adca215cd11c94bb4bbfe014e0))
+- **cli:** correct package manager, React version and container ID detection ([f2df3ee](https://github.com/jwiedeman/GTM-Kit/commit/f2df3eeb5dfabc6167ec2a3e9c3739c80e07a240))
+- **cli:** make the binary start and generate code that matches the adapters ([815227a](https://github.com/jwiedeman/GTM-Kit/commit/815227ac2e9f82752af023ad0466a6372c60e2da))
+- **core:** deliver consent commands to GTM and stop dropping or duplicating events ([42a1d91](https://github.com/jwiedeman/GTM-Kit/commit/42a1d91f4e4d3686d463e0dd4db932ee3a166a69))
+- **nuxt:** report the new page's title and ignore hash-only changes ([e962e6b](https://github.com/jwiedeman/GTM-Kit/commit/e962e6b80b7ccc7e02d06dec234d0505e63745e5))
+
+### Features
+
+- **consent:** set consent defaults inline when GTM is server-rendered ([531bc59](https://github.com/jwiedeman/GTM-Kit/commit/531bc59e737df74aad297af7f8034728804d5647))
+- **core:** add datalayer inspector, migration guides, and stabilize e2e ([5c8fa70](https://github.com/jwiedeman/GTM-Kit/commit/5c8fa700fce1223d38cc8739570c156a6b423916))
+
 ## [1.2.2](https://github.com/jwiedeman/GTM-Kit/compare/v1.2.1...v1.2.2) (2026-03-18)
 
 ### Bug Fixes
