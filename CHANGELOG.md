@@ -1,3 +1,9 @@
+# [1.4.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.3.0...v1.4.0) (2026-12-16)
+
+### Features
+
+- **astro:** set consent defaults inline in generateGtmScript ([d0500d4](https://github.com/jwiedeman/GTM-Kit/commit/d0500d4fd2e21b02b6b43af1841792d0fa8fd746))
+
 # [1.3.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.2.2...v1.3.0) (2026-12-16)
 
 ### Bug Fixes
