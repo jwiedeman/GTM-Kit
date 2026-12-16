@@ -168,14 +168,44 @@ describe('detectFramework', () => {
       expect(result.packages).toContain('@jwiedeman/gtm-kit-react');
     });
 
-    it('detects React 16.8+ from dependencies', () => {
-      writePackageJson({ react: '^16.8.0' });
+    it('recommends the legacy adapter for React 16 and 17, which the hooks adapter cannot run on', () => {
+      for (const range of ['^16.8.0', '^17.0.2']) {
+        writePackageJson({ react: range });
 
-      const result = detectFramework(tempDir);
+        const result = detectFramework(tempDir);
 
-      expect(result.framework).toBe('react');
-      expect(result.displayName).toBe('React 16.8+');
-      expect(result.packages).toContain('@jwiedeman/gtm-kit-react');
+        expect(result.framework).toBe('react');
+        expect(result.packages).toContain('@jwiedeman/gtm-kit-react-legacy');
+      }
+    });
+
+    it('treats version ranges without a leading caret or number sensibly', () => {
+      for (const range of ['latest', 'workspace:*', 'catalog:', '>=18', '18.x', 'npm:react@19.0.0']) {
+        writePackageJson({ react: range });
+
+        const result = detectFramework(tempDir);
+
+        expect(result.packages).toContain('@jwiedeman/gtm-kit-react');
+        expect(result.packages).not.toContain('@jwiedeman/gtm-kit-react-legacy');
+      }
+    });
+
+    it('does not call a Solid or Preact project React just because it has .tsx files', () => {
+      for (const library of ['solid-js', 'preact']) {
+        writePackageJson({ [library]: '^1.0.0' });
+        const srcDir = path.join(tempDir, 'src');
+        fs.mkdirSync(srcDir, { recursive: true });
+        fs.writeFileSync(path.join(srcDir, 'App.tsx'), 'export default () => null;');
+
+        expect(detectFramework(tempDir).framework).not.toBe('react');
+      }
+    });
+
+    it('recognises the text bun.lock file as well as bun.lockb', () => {
+      writePackageJson({ react: '^18.0.0' });
+      fs.writeFileSync(path.join(tempDir, 'bun.lock'), '');
+
+      expect(detectFramework(tempDir).packageManager).toBe('bun');
     });
 
     it('detects older React and recommends legacy package', () => {

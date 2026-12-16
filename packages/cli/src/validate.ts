@@ -21,9 +21,10 @@ export interface ValidationResult {
 /**
  * Valid GTM container ID pattern
  * Format: GTM-XXXXXX where X is alphanumeric (typically uppercase)
- * Length: GTM- prefix + 6-8 characters
+ * Length: GTM- prefix + 4-8 characters. New containers get 7-8, but older ones with
+ * 4-6 are still in use and must not be rejected.
  */
-const GTM_ID_PATTERN = /^GTM-[A-Z0-9]{6,8}$/;
+const GTM_ID_PATTERN = /^GTM-[A-Z0-9]{4,8}$/;
 
 /**
  * Common mistakes in GTM IDs
@@ -55,9 +56,9 @@ const COMMON_MISTAKES: { pattern: RegExp; message: string; suggestion: string }[
     suggestion: 'GTM IDs start with "GTM-"'
   },
   {
-    pattern: /^GTM-[A-Za-z0-9]{1,5}$/,
+    pattern: /^GTM-[A-Za-z0-9]{1,3}$/,
     message: 'GTM container ID appears too short',
-    suggestion: 'GTM IDs are typically 6-8 characters after the prefix (e.g., GTM-ABCD123)'
+    suggestion: 'GTM IDs are 4-8 characters after the prefix (e.g., GTM-ABCD123)'
   },
   {
     pattern: /^GTM-[A-Za-z0-9]{9,}$/,
@@ -312,8 +313,7 @@ export const validateDataLayerName = (name: string): ValidationResult => {
   if (trimmedName !== 'dataLayer') {
     return {
       valid: true,
-      warning:
-        'Using a custom data layer name. Make sure your GTM container is configured to use the same name.'
+      warning: 'Using a custom data layer name. Make sure your GTM container is configured to use the same name.'
     };
   }
 
