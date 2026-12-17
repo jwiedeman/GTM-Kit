@@ -329,7 +329,7 @@ describe('Edge Cases and Error Handling', () => {
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const consent = dataLayer.find((e) => isCommand(e) && e[0] === 'consent') as unknown[];
 
-      expect(consent[3]).toMatchObject({ region: ['DE', 'FR', 'IT', 'ES'] });
+      expect(consent[2]).toMatchObject({ region: ['DE', 'FR', 'IT', 'ES'] });
     });
 
     it('handles wait_for_update option', () => {
@@ -342,7 +342,7 @@ describe('Edge Cases and Error Handling', () => {
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const consent = dataLayer.find((e) => isCommand(e) && e[0] === 'consent') as unknown[];
 
-      expect(consent[3]).toMatchObject({ wait_for_update: 500 });
+      expect(consent[2]).toMatchObject({ wait_for_update: 500 });
     });
 
     it('warns when waitForUpdate exceeds 30 minutes', () => {

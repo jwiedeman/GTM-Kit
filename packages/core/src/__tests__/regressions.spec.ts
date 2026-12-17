@@ -237,8 +237,7 @@ describe('regressions', () => {
       expect(Array.from(commands[0] as ArrayLike<unknown>)).toEqual([
         'consent',
         'default',
-        { ad_storage: 'denied' },
-        { wait_for_update: 500 }
+        { ad_storage: 'denied', wait_for_update: 500 }
       ]);
       client.teardown();
     });
@@ -319,8 +318,7 @@ describe('regressions', () => {
       expect(Array.from(entry as ArrayLike<unknown>)).toEqual([
         'consent',
         'default',
-        { ad_storage: 'denied', analytics_storage: 'denied' },
-        { wait_for_update: 500 }
+        { ad_storage: 'denied', analytics_storage: 'denied', wait_for_update: 500 }
       ]);
     });
 
@@ -349,13 +347,35 @@ describe('regressions', () => {
       const script = createConsentDefaultsScript({ ad_storage: 'denied' }, { region: ['</script><script>alert(1)//'] });
       expect(script).not.toContain('</script');
       run(script);
-      const options = Array.from(getDataLayer()[0] as ArrayLike<unknown>)[3] as { region: string[] };
+      const options = Array.from(getDataLayer()[0] as ArrayLike<unknown>)[2] as { region: string[] };
       expect(options.region).toEqual(['</script><script>alert(1)//']);
     });
 
     it('validates the consent state', () => {
       expect(() => createConsentDefaultsScript({} as never)).toThrow();
       expect(() => createConsentDefaultsScript({ ad_storage: 'maybe' } as never)).toThrow();
+    });
+  });
+
+  describe('consent options', () => {
+    it('never sends a fourth argument: gtm.js discards a consent command that has one', () => {
+      const client = createGtmClient({ containers: 'GTM-OPTIONS1' });
+      client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['EEA', 'US-CA'], waitForUpdate: 500 });
+      client.init();
+      client.updateConsent({ ad_storage: 'granted' }, { region: ['EEA'] });
+
+      const commands = getDataLayer()
+        .map((value) => toCommandArray(value))
+        .filter((command): command is unknown[] => command?.[0] === 'consent');
+
+      expect(commands).toHaveLength(2);
+      for (const command of commands) {
+        expect(command).toHaveLength(3);
+      }
+      // Options sit beside the consent states, as in gtag('consent', 'default', {...}).
+      expect(commands[0][2]).toEqual({ ad_storage: 'denied', region: ['EEA', 'US-CA'], wait_for_update: 500 });
+      expect(commands[1][2]).toEqual({ ad_storage: 'granted', region: ['EEA'] });
+      client.teardown();
     });
   });
 });

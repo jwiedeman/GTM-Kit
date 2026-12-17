@@ -198,7 +198,7 @@ describe('Consent Mode v2 Integration', () => {
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
-    expect(consentDefault[3]).toMatchObject({ region: ['EEA'] });
+    expect(consentDefault[2]).toMatchObject({ region: ['EEA'] });
   });
 
   it('applies all-granted preset correctly', () => {
@@ -308,7 +308,7 @@ describe('Consent Mode v2 Integration', () => {
       (entry) => isCommand(entry) && entry[0] === 'consent' && entry[1] === 'default'
     ) as unknown[];
 
-    expect(consentDefault[3]).toMatchObject({
+    expect(consentDefault[2]).toMatchObject({
       region: ['EEA'],
       wait_for_update: 2000
     });

@@ -913,7 +913,7 @@ describe('Timing and Lifecycle Edge Cases', () => {
 
       const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
       const waitForUpdateEntry = dataLayer.find(
-        (e) => isCommand(e) && e[0] === 'consent' && (e[3] as { wait_for_update?: number })?.wait_for_update === 30000
+        (e) => isCommand(e) && e[0] === 'consent' && (e[2] as { wait_for_update?: number })?.wait_for_update === 30000
       );
 
       expect(waitForUpdateEntry).toBeDefined();
