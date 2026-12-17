@@ -48,6 +48,7 @@ jobs:
           - typecheck
           - test
           - verify:lightweight
+          - verify:cli-templates
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -59,7 +60,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install || pnpm install --ignore-scripts
       - name: Build packages (excluding nuxt-app due to oxc-parser native binding issues)
-        if: ${{ matrix.task == 'test' || matrix.task == 'typecheck' || matrix.task == 'verify:lightweight' }}
+        if: ${{ matrix.task == 'test' || matrix.task == 'typecheck' || matrix.task == 'verify:lightweight' || matrix.task == 'verify:cli-templates' }}
         run: pnpm -r --filter '!@gtm-kit/example-nuxt-app' build
       - name: Run ${{ matrix.task }}
         run: pnpm run ${{ matrix.task }}

@@ -24,12 +24,18 @@ _(nothing right now)_
 ## Todo — Nice-to-have
 
 - **Astro components (`GtmHead.astro`, `GtmScript.astro`, `GtmNoScript.astro`)** exist in `packages/astro/src/components/` but are not exported or published. As of 2026-12-17 the README no longer mentions them and uses `generateGtmScript()` / `generateNoscriptTags()` throughout, so nothing is broken for users. To ship them: publish the `.astro` files (they are not in `dist`), and fix what a 2026-12-16 review found in them: a bare `import()` inside `define:vars`, `initScript` never rendered, and no nonce on the inline script. Otherwise delete the three files.
-- **Make the CLI template type-check permanent.** On 2026-12-17 the generated React, Remix, Solid and Next setups were written to disk and compiled against each adapter's source with `tsc` (all clean; deliberate errors were caught). That was a one-off; it should be a script run in CI. Vue, Nuxt, Svelte and Astro templates are single-file components and are only covered by the import-name test.
 
 - **Enrich example-app READMEs** — most are 22-37 line stubs; `examples/nuxt-app/README.md` (238 lines) is the template to match.
 - **Nuxt CI coverage** — Nuxt is skipped in CI due to `oxc-parser` native binding. Revisit with newer Nuxt versions; currently gated via `CI=true` in `e2e/playwright.config.ts:12` and `--filter '!@gtm-kit/example-nuxt-app'` in `.github/workflows/*.yml`.
 
 ## Done
+
+- **2026-12-17** — **1.5.1 released** (all 11 packages). Verified from npm: strict CommonJS and ESM type checks pass against the published core with `skipLibCheck: false`.
+- **2026-12-17** — Maintenance:
+  - `pnpm verify:cli-templates` (new, in CI): generates the React, Next, Remix and Solid setups in two option combinations and compiles each against its adapter with `tsc`. Vue, Nuxt, Svelte and Astro templates are single-file components and remain covered only by the import-name test.
+  - Dev dependencies: vue 3.5.47, ts-jest 29.4.15, @testing-library/svelte 5.4.2, eslint-config-prettier 10.2.0. Published peer ranges are unchanged.
+  - Repo: 86 old `claude/*` and `codex/*` branches deleted (all were already merged into main; a bundle of every branch is kept outside the repo), "delete branch on merge" turned on.
+  - Still open from dependabot, all major bumps that need their own testing: TypeScript 5.9, Vite 7, Astro 5, Nuxt 4, eslint-config-next 16, plus the `pnpm/action-setup` and `codecov-action` v6 workflow actions.
 
 - **2026-12-17** — **1.5.0 released** (all 11 packages, trusted publishing). Checked from npm: CLI detects a Remix project, the Svelte store does not initialize or create a dataLayer on the server, and CommonJS consumers get working types under `skipLibCheck: true`.
 - **2026-12-17** — Core: `index.d.cts` imported a shared type chunk that only existed in ESM flavour, so a CommonJS consumer with `skipLibCheck: false` got TS1479. `@arethetypeswrong/cli` did not flag it; a real `tsc` run against the published 1.5.0 did. The index and inspector entries are now built separately so each declaration file is self-contained. Verified against the packed tarball with strict CommonJS and ESM type checks, including using both entries together.
