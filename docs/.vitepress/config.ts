@@ -78,16 +78,9 @@ const sidebar: DefaultTheme.Sidebar = {
   '/releases/': [
     {
       text: 'Releases',
-      items: [{ text: 'Alpha notes', link: '/releases/alpha' }]
-    }
-  ],
-  '/marketing/': [
-    {
-      text: 'Marketing & DevRel',
       items: [
-        { text: 'Launch plan', link: '/marketing/launch-plan' },
-        { text: 'Social copy', link: '/marketing/social-copy' },
-        { text: 'Conference abstract', link: '/marketing/conference-abstract' }
+        { text: 'Consent Mode advisory (1.3.0, 1.6.1)', link: '/releases/consent-mode-advisory' },
+        { text: 'Alpha notes', link: '/releases/alpha' }
       ]
     }
   ],
@@ -106,24 +99,56 @@ const sidebar: DefaultTheme.Sidebar = {
 
 const config: UserConfig = {
   title: 'GTM Kit',
-  description: 'Production-grade Google Tag Manager tooling for modern JavaScript frameworks.',
+  description: 'Google Tag Manager for any JavaScript app, with Consent Mode verified against the real gtm.js.',
+  // Served from https://jwiedeman.github.io/GTM-Kit/ by .github/workflows/docs.yml.
+  // DOCS_BASE lets a local build or another host use a different path.
+  base: process.env.DOCS_BASE ?? '/GTM-Kit/',
   lastUpdated: true,
   cleanUrls: true,
   ignoreDeadLinks: false,
+  // Internal planning notes stay in the repo but are not published.
+  srcExclude: ['marketing/**', 'reviews/**'],
+  head: [['meta', { name: 'theme-color', content: '#246BFD' }]],
   themeConfig: {
     nav: [
       { text: 'Getting Started', link: '/' },
-      { text: 'Concepts', link: '/concepts/architecture' },
       { text: 'How-to Guides', link: '/how-to/consent' },
+      { text: 'Concepts', link: '/concepts/architecture' },
       { text: 'Reference', link: '/reference/api' },
       { text: 'Governance', link: '/governance/OWNERS' },
-      { text: 'Marketing', link: '/marketing/launch-plan' }
+      {
+        text: 'Packages',
+        items: [
+          { text: 'Core', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/core#readme' },
+          { text: 'React', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/react-modern#readme' },
+          { text: 'Next.js', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/next#readme' },
+          { text: 'Remix', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/remix#readme' },
+          { text: 'Vue', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/vue#readme' },
+          { text: 'Nuxt', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/nuxt#readme' },
+          { text: 'Svelte', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/svelte#readme' },
+          { text: 'SolidJS', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/solid#readme' },
+          { text: 'Astro', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/astro#readme' },
+          {
+            text: 'React (legacy)',
+            link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/react-legacy#readme'
+          },
+          { text: 'CLI', link: 'https://github.com/jwiedeman/GTM-Kit/tree/main/packages/cli#readme' }
+        ]
+      }
     ],
     sidebar,
-    socialLinks: [{ icon: 'github', link: 'https://github.com/jwiedeman/GTM-Kit' }],
+    search: { provider: 'local' },
+    editLink: {
+      pattern: 'https://github.com/jwiedeman/GTM-Kit/edit/main/docs/:path',
+      text: 'Edit this page on GitHub'
+    },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/jwiedeman/GTM-Kit' },
+      { icon: 'npm', link: 'https://www.npmjs.com/package/@jwiedeman/gtm-kit' }
+    ],
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2025 GTM Kit maintainers'
+      copyright: 'Copyright © 2025–present GTM Kit maintainers'
     }
   }
 };
