@@ -31,49 +31,51 @@ pnpm add @jwiedeman/gtm-kit @jwiedeman/gtm-kit-astro
 
 ## Quick Start
 
-### Option 1: Use the GtmHead Component (Recommended)
+### Option 1: Render GTM in your layout (Recommended)
 
-The easiest way to add GTM to your Astro site:
+Generate the GTM snippet and the noscript fallback at build time and place them in your base
+layout. Setting `consentDefaults` here puts the Consent Mode defaults in the page ahead of the
+GTM snippet, which is the only place they are guaranteed to apply before any tag fires.
 
 ```astro
 ---
 // src/layouts/Layout.astro
-import { GtmHead } from '@jwiedeman/gtm-kit-astro/components';
+import { generateGtmScript, generateNoscriptTags } from '@jwiedeman/gtm-kit-astro/components';
+import { consentPresets } from '@jwiedeman/gtm-kit-astro';
+
+const containers = 'GTM-XXXXXX';
+const gtmScript = generateGtmScript({
+  containers,
+  // Optional. Omit if you do not use Consent Mode.
+  consentDefaults: consentPresets.eeaDefault,
+  consentDefaultsOptions: { waitForUpdate: 500 }
+});
+const noscriptTags = generateNoscriptTags({ containers });
 ---
+
 <html>
   <head>
-    <GtmHead
-      containers="GTM-XXXXXX"
-      enablePageTracking
-    />
+    <script is:inline set:html={gtmScript} />
   </head>
   <body>
+    {
+      noscriptTags.map((tag) => (
+        <noscript>
+          <iframe src={tag.src} {...tag.attributes} />
+        </noscript>
+      ))
+    }
     <slot />
   </body>
 </html>
 ```
 
-### Option 2: Use Individual Components
+> **About `<GtmHead />`, `<GtmScript />` and `<GtmNoScript />`.** Earlier versions of this README
+> told you to import these from `@jwiedeman/gtm-kit-astro/components`. They are not in the
+> published package (through 1.4.0), so that import cannot resolve. Use the helpers above.
+> The component sections further down describe an API that is not available yet.
 
-For more control, use the script and noscript components separately:
-
-```astro
----
-// src/layouts/Layout.astro
-import { GtmScript, GtmNoScript } from '@jwiedeman/gtm-kit-astro/components';
----
-<html>
-  <head>
-    <GtmScript containers="GTM-XXXXXX" />
-  </head>
-  <body>
-    <GtmNoScript containers="GTM-XXXXXX" />
-    <slot />
-  </body>
-</html>
-```
-
-### Option 3: Client-Side API
+### Option 2: Client-Side API
 
 For programmatic control:
 
@@ -116,6 +118,10 @@ For programmatic control:
 ---
 
 ## Components
+
+> **Not published yet.** The three components below are not included in the npm package
+> (through 1.4.0). Use `generateGtmScript()` and `generateNoscriptTags()` as shown in the Quick
+> Start until they ship.
 
 ### `<GtmHead />`
 
