@@ -227,6 +227,50 @@ If automatic installation fails:
 
 ---
 
+## For Scripts and Coding Agents
+
+Every command can run without prompts and report one JSON document on stdout:
+
+```bash
+npx @jwiedeman/gtm-kit-cli init GTM-XXXXXX --json --write --consent
+```
+
+| Flag                 | Effect                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `--json`             | One JSON document on stdout; no prompts, colours or banners                                    |
+| `--yes`, `-y`        | Never prompt; accept every default (this installs packages)                                    |
+| `--write`            | With `--yes` or `--json`: create the generated files                                           |
+| `--force`            | With `--write`: overwrite files that already exist                                             |
+| `--no-install`       | Do not run the package manager                                                                 |
+| `--framework <name>` | Skip detection: `next`, `nuxt`, `remix`, `astro`, `svelte`, `solid`, `react`, `vue`, `vanilla` |
+
+Without a terminal on stdin the CLI never waits for input; a missing container ID is an
+error, not a prompt.
+
+`init --json` reports what it did, so an agent can check the result instead of parsing text:
+
+```json
+{
+  "ok": true,
+  "command": "init",
+  "framework": "next",
+  "packages": ["@jwiedeman/gtm-kit", "@jwiedeman/gtm-kit-react", "@jwiedeman/gtm-kit-next"],
+  "installCommand": "npm install @jwiedeman/gtm-kit @jwiedeman/gtm-kit-react @jwiedeman/gtm-kit-next",
+  "installed": true,
+  "containerId": "GTM-XXXXXX",
+  "consent": true,
+  "files": [{ "path": "app/layout.tsx", "description": "…", "status": "created" }],
+  "nextSteps": ["…"]
+}
+```
+
+A file's `status` is `created`, `overwritten`, `skipped_exists`, `not_written` or `failed`.
+Failures exit with code 1 and report `{ "ok": false, "error": { "code", "message", "suggestion" } }`,
+with codes such as `missing_container_id`, `invalid_container_id` and `unknown_framework`.
+`validate` exits 1 for an invalid ID in every mode.
+
+---
+
 ## Programmatic Usage
 
 ```ts

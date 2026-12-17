@@ -105,6 +105,41 @@ export const getInstallCommand = (packageManager: FrameworkInfo['packageManager'
   }
 };
 
+/** The adapter package for each framework the CLI can set up. */
+export const ADAPTER_PACKAGES: Record<Framework, string | null> = {
+  next: '@jwiedeman/gtm-kit-next',
+  nuxt: '@jwiedeman/gtm-kit-nuxt',
+  remix: '@jwiedeman/gtm-kit-remix',
+  astro: '@jwiedeman/gtm-kit-astro',
+  svelte: '@jwiedeman/gtm-kit-svelte',
+  solid: '@jwiedeman/gtm-kit-solid',
+  react: '@jwiedeman/gtm-kit-react',
+  vue: '@jwiedeman/gtm-kit-vue',
+  vanilla: null
+};
+
+export const isFramework = (value: string): value is Framework =>
+  Object.prototype.hasOwnProperty.call(ADAPTER_PACKAGES, value);
+
+/**
+ * Builds the result for a framework chosen explicitly (`--framework`), keeping the detected
+ * package manager. Next.js setups also use the React adapter for the provider.
+ */
+export const frameworkInfoFor = (framework: Framework, detected: FrameworkInfo): FrameworkInfo => {
+  const adapter = ADAPTER_PACKAGES[framework];
+  const packages = ['@jwiedeman/gtm-kit'];
+  if (framework === 'next') packages.push('@jwiedeman/gtm-kit-react');
+  if (adapter) packages.push(adapter);
+  return {
+    framework,
+    packageManager: detected.packageManager,
+    packages,
+    displayName: framework,
+    confidence: 100,
+    reason: 'Chosen with --framework'
+  };
+};
+
 /**
  * Detects the framework being used in the given directory
  */
@@ -145,7 +180,8 @@ export const detectFramework = (dir: string = process.cwd()): FrameworkInfo => {
       framework: 'next',
       version: version?.replace(/^\^|~/, ''),
       packageManager,
-      packages: ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-next'],
+      // The generated Next.js setup uses the React adapter's provider and hooks.
+      packages: ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-react', '@jwiedeman/gtm-kit-next'],
       displayName: 'Next.js',
       confidence: 100,
       reason: 'Found "next" in dependencies'
@@ -157,7 +193,8 @@ export const detectFramework = (dir: string = process.cwd()): FrameworkInfo => {
     return {
       framework: 'next',
       packageManager,
-      packages: ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-next'],
+      // The generated Next.js setup uses the React adapter's provider and hooks.
+      packages: ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-react', '@jwiedeman/gtm-kit-next'],
       displayName: 'Next.js',
       confidence: 90,
       reason: 'Found next.config file'

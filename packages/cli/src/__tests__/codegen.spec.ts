@@ -3,6 +3,7 @@ import * as nodePath from 'path';
 /**
  * @jest-environment node
  */
+import { frameworkInfoFor } from '../detect';
 import { generateSetupCode, formatGeneratedCode } from '../codegen';
 
 describe('generateSetupCode', () => {
@@ -386,6 +387,38 @@ describe('formatGeneratedCode', () => {
       expect(gen('svelte')).toContain('client.setConsentDefaults(eeaDefault)');
       expect(gen('solid')).toContain("containers={'GTM-ABC1234'}");
       expect(gen('solid')).toContain('client.setConsentDefaults(eeaDefault)');
+    });
+  });
+
+  describe('every package a template imports is one the CLI installs', () => {
+    // Inside this monorepo every package resolves, so a template that imports a package the
+    // CLI never installs still compiles here and only breaks in a real project. That happened
+    // with Next.js, whose setup imports the React adapter.
+    const frameworks = ['next', 'nuxt', 'react', 'vue', 'remix', 'astro', 'svelte', 'solid', 'vanilla'] as const;
+
+    it.each(frameworks)('%s', (framework) => {
+      const detected = {
+        framework,
+        packageManager: 'npm',
+        packages: [],
+        displayName: '',
+        confidence: 0,
+        reason: ''
+      } as const;
+      const installed = new Set(
+        frameworkInfoFor(framework, { ...detected, packages: [...detected.packages] }).packages
+      );
+      const code = generateSetupCode({ framework, containers: 'GTM-ABC1234', typescript: true, includeConsent: true })
+        .map((file) => file.content)
+        .join('\n');
+
+      for (const match of code.matchAll(/from\s*'(@jwiedeman\/gtm-kit[^'/]*)/g)) {
+        expect({ framework, imports: match[1], installed: installed.has(match[1]) }).toEqual({
+          framework,
+          imports: match[1],
+          installed: true
+        });
+      }
     });
   });
 });
