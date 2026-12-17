@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/jwiedeman/GTM-Kit/compare/v1.6.0...v1.6.1) (2026-12-17)
+
+### Bug Fixes
+
+- **core:** send consent options inside the command, not as a fourth argument ([e56ff6e](https://github.com/jwiedeman/GTM-Kit/commit/e56ff6eb6c6fde0e84c1fff69aac300e5bd31934))
+
 # [1.6.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.5.1...v1.6.0) (2026-12-17)
 
 ### Features
