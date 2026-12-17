@@ -1,3 +1,15 @@
+# [1.5.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.4.0...v1.5.0) (2026-12-17)
+
+### Bug Fixes
+
+- **adapters:** share the legacy client, tear down remix on unmount, export nuxt helpers ([0af4491](https://github.com/jwiedeman/GTM-Kit/commit/0af4491b8571eba3a367f4ad7ebbc39b0f79b10e))
+- **ssr:** do not initialize GTM on the server in the vue, svelte and solid adapters ([9354e05](https://github.com/jwiedeman/GTM-Kit/commit/9354e0585d150511ba4650598eaab3effca1f1e7))
+- **types:** give CommonJS consumers CommonJS type declarations ([d5a0acf](https://github.com/jwiedeman/GTM-Kit/commit/d5a0acfb81fc3ab9a86ef1d7bb41dd566fdc6f8d))
+
+### Features
+
+- **cli:** detect and scaffold Remix, Astro, SvelteKit and Solid projects ([74e19c4](https://github.com/jwiedeman/GTM-Kit/commit/74e19c41601060fb0fb504324d96583ccc5144b7))
+
 # [1.4.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.3.0...v1.4.0) (2026-12-16)
 
 ### Features
