@@ -336,6 +336,33 @@ describe('detectFramework', () => {
       expect(result.framework).toBe('next');
     });
   });
+
+  describe('frameworks with a dedicated adapter', () => {
+    const cases: [Record<string, string>, string, string][] = [
+      [{ '@remix-run/react': '^2.8.0', react: '^18.2.0' }, 'remix', '@jwiedeman/gtm-kit-remix'],
+      [{ astro: '^5.0.0', react: '^18.2.0', vue: '^3.4.0' }, 'astro', '@jwiedeman/gtm-kit-astro'],
+      [{ '@sveltejs/kit': '^2.0.0', svelte: '^5.0.0' }, 'svelte', '@jwiedeman/gtm-kit-svelte'],
+      [{ svelte: '^4.2.0' }, 'svelte', '@jwiedeman/gtm-kit-svelte'],
+      [{ 'solid-js': '^1.9.0' }, 'solid', '@jwiedeman/gtm-kit-solid']
+    ];
+
+    it.each(cases)('detects %j as %s', (deps, framework, adapter) => {
+      writePackageJson(deps);
+
+      const result = detectFramework(tempDir);
+
+      expect(result.framework).toBe(framework);
+      expect(result.packages).toEqual(['@jwiedeman/gtm-kit', adapter]);
+    });
+
+    it('still prefers Next.js and Nuxt over the frameworks they are built on', () => {
+      writePackageJson({ next: '^14.0.0', react: '^18.2.0' });
+      expect(detectFramework(tempDir).framework).toBe('next');
+
+      writePackageJson({ nuxt: '^3.10.0', vue: '^3.4.0' });
+      expect(detectFramework(tempDir).framework).toBe('nuxt');
+    });
+  });
 });
 
 describe('getInstallCommand', () => {
