@@ -1,3 +1,9 @@
+# [1.7.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.6.1...v1.7.0) (2026-12-17)
+
+### Features
+
+- **cli:** make every command usable by scripts and coding agents; fix the Next.js install ([df77c9c](https://github.com/jwiedeman/GTM-Kit/commit/df77c9c851adc7e0f08c39c90e9595f5512c462a))
+
 ## [1.6.1](https://github.com/jwiedeman/GTM-Kit/compare/v1.6.0...v1.6.1) (2026-12-17)
 
 ### Bug Fixes
