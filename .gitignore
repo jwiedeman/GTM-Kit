@@ -38,3 +38,6 @@ pnpm-debug.log*
 
 # OS
 Thumbs.db
+
+# Scratch output of scripts/check-cli-templates.mjs
+.cli-check/
