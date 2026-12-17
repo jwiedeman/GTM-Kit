@@ -1,3 +1,9 @@
+# [1.6.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.5.1...v1.6.0) (2026-12-17)
+
+### Features
+
+- **remix:** defaultQueryParams on GtmScripts, and fix the SvelteKit README setup ([7c3d6f0](https://github.com/jwiedeman/GTM-Kit/commit/7c3d6f07523b98eb0e19dd5a1429835656b8adfd))
+
 ## [1.5.1](https://github.com/jwiedeman/GTM-Kit/compare/v1.5.0...v1.5.1) (2026-12-17)
 
 ### Bug Fixes
