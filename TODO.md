@@ -31,6 +31,9 @@ _(nothing right now)_
 
 ## Done
 
+- **2026-12-17** — **1.5.0 released** (all 11 packages, trusted publishing). Checked from npm: CLI detects a Remix project, the Svelte store does not initialize or create a dataLayer on the server, and CommonJS consumers get working types under `skipLibCheck: true`.
+- **2026-12-17** — Core: `index.d.cts` imported a shared type chunk that only existed in ESM flavour, so a CommonJS consumer with `skipLibCheck: false` got TS1479. `@arethetypeswrong/cli` did not flag it; a real `tsc` run against the published 1.5.0 did. The index and inspector entries are now built separately so each declaration file is self-contained. Verified against the packed tarball with strict CommonJS and ESM type checks, including using both entries together.
+
 - **2026-12-17** — Round 4 (polish):
   - **react-legacy:** components wrapped with the same configuration share one client, reference-counted by mounted components, instead of one client each. GTM starts with the first mount and is torn down with the last.
   - **remix:** `GtmProvider` now tears GTM down after a real unmount. The effect returned no cleanup when it ran with the client already initialized, and a second effect cancelled the deferred teardown. A test fails on the old code.
