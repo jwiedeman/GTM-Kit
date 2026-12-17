@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/jwiedeman/GTM-Kit/compare/v1.5.0...v1.5.1) (2026-12-17)
+
+### Bug Fixes
+
+- **core:** make the CommonJS type declarations self-contained ([e87e287](https://github.com/jwiedeman/GTM-Kit/commit/e87e2871628281c1cdface428b6b07c623920c9c))
+
 # [1.5.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.4.0...v1.5.0) (2026-12-17)
 
 ### Bug Fixes
