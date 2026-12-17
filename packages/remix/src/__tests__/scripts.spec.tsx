@@ -65,6 +65,25 @@ describe('GtmScripts', () => {
     expect(code).toContain('"wait_for_update":500');
   });
 
+  it('adds defaultQueryParams to every container and lets a container override them', () => {
+    const { container } = render(
+      <GtmScripts
+        containers={['GTM-ONE', { id: 'GTM-TWO', queryParams: { gtm_preview: 'env-9' } }]}
+        defaultQueryParams={{ gtm_auth: 'abc', gtm_preview: 'env-3' }}
+      />
+    );
+
+    const code = container.querySelector('script')?.innerHTML ?? '';
+    expect(code).toContain('id=GTM-ONE&gtm_auth=abc&gtm_preview=env-3');
+    expect(code).toContain('id=GTM-TWO&gtm_auth=abc&gtm_preview=env-9');
+
+    const { createNoscriptMarkup } = jest.requireMock('@jwiedeman/gtm-kit') as { createNoscriptMarkup: jest.Mock };
+    expect(createNoscriptMarkup).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ defaultQueryParams: { gtm_auth: 'abc', gtm_preview: 'env-3' } })
+    );
+  });
+
   it('emits no consent command by default', () => {
     const { container } = render(<GtmScripts containers="GTM-ABC123" />);
     expect(container.querySelector('script')?.innerHTML).not.toContain('"consent"');

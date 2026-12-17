@@ -188,17 +188,17 @@ Get a derived store for the whenReady function.
 
 ### Basic Setup
 
+Create the store in the root layout. This is safe during server-side rendering: GTM only
+initializes in the browser, and creating the store on the server too means components can
+call `getGtmContext()` there without throwing.
+
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
   import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
-  import { browser } from '$app/environment';
 
-  // Only create store in browser
-  if (browser) {
-    const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
-    setGtmContext(gtm);
-  }
+  const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
+  setGtmContext(gtm);
 </script>
 
 <slot />
@@ -206,27 +206,24 @@ Get a derived store for the whenReady function.
 
 ### Page Tracking
 
+`afterNavigate` runs in the browser on first load and after every client-side navigation:
+
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
+  import { afterNavigate } from '$app/navigation';
   import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
-  import { page } from '$app/stores';
-  import { browser } from '$app/environment';
 
-  let gtm;
+  const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
+  setGtmContext(gtm);
 
-  if (browser) {
-    gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
-    setGtmContext(gtm);
-
-    // Track page views
-    $: if ($gtm && $page) {
-      $gtm.push({
-        event: 'page_view',
-        page_path: $page.url.pathname
-      });
-    }
-  }
+  afterNavigate(() => {
+    $gtm.push({
+      event: 'page_view',
+      page_path: window.location.pathname + window.location.search,
+      page_title: document.title
+    });
+  });
 </script>
 
 <slot />

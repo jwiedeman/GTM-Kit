@@ -47,6 +47,12 @@ export interface GtmScriptsProps {
   dataLayerName?: string;
 
   /**
+   * Query parameters added to every container's script URL, e.g. `gtm_auth` and
+   * `gtm_preview` for a GTM environment. A container's own `queryParams` win on conflict.
+   */
+  defaultQueryParams?: Record<string, string | number | boolean>;
+
+  /**
    * Script attributes (e.g., nonce for CSP).
    */
   scriptAttributes?: Record<string, string>;
@@ -140,6 +146,7 @@ export function GtmScripts({
   containers,
   host = 'https://www.googletagmanager.com',
   dataLayerName = 'dataLayer',
+  defaultQueryParams,
   scriptAttributes = {},
   consentDefaults,
   consentDefaultsOptions
@@ -174,7 +181,9 @@ export function GtmScripts({
     ${containerConfigs
       .map((config) => {
         const safeContainerId = escapeJsString(config.id);
-        const scriptSrc = escapeJsString(buildGtmScriptUrl(config.id, host, dataLayerName, config.queryParams));
+        const scriptSrc = escapeJsString(
+          buildGtmScriptUrl(config.id, host, dataLayerName, { ...defaultQueryParams, ...config.queryParams })
+        );
         return `
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -189,7 +198,10 @@ export function GtmScripts({
   // Generate noscript HTML using the core package. createNoscriptMarkup returns complete
   // <noscript>…</noscript> elements, and it is rendered inside a <noscript> below, so the
   // outer tags are removed to avoid emitting <noscript><noscript><iframe>.
-  const noscriptHtml = createNoscriptMarkup(containerConfigs, { host }).replace(/<\/?noscript>/g, '');
+  const noscriptHtml = createNoscriptMarkup(containerConfigs, { host, defaultQueryParams }).replace(
+    /<\/?noscript>/g,
+    ''
+  );
 
   return (
     <>

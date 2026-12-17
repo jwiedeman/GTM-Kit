@@ -12,8 +12,6 @@ _(nothing right now)_
 
 ## Todo — Should-fix
 
-- **Svelte README "Page Tracking" snippet is invalid Svelte** — it puts `$:` inside an `if` block. The SSR half of the old item is fixed: `createGtmStore` no longer initializes on the server, so the layout can create the store and set the context unconditionally (the CLI template does this). The README should show the same pattern as the CLI template (`afterNavigate`).
-- **Remix `GtmScripts` omits `defaultQueryParams`** — per-container `queryParams` work, but there is no way to set parameters for all containers, unlike Next's `GtmHeadScript`.
 - **`initialized` is not reactive after a manual `init()`** in the Svelte store and Solid context: it now reads correctly, but subscribers are not notified when `client.init()` is called by hand with `autoInit: false`.
 
 - **Next `useTrackPageViews` always calls `useSearchParams()`** — even with `includeSearchParams: false`, and the README mounts it without `<Suspense>`, which fails `next build` on static routes in Next 14.1+. The CLI template now adds the boundary; the README and the hook do not.
@@ -29,6 +27,8 @@ _(nothing right now)_
 - **Nuxt CI coverage** — Nuxt is skipped in CI due to `oxc-parser` native binding. Revisit with newer Nuxt versions; currently gated via `CI=true` in `e2e/playwright.config.ts:12` and `--filter '!@gtm-kit/example-nuxt-app'` in `.github/workflows/*.yml`.
 
 ## Done
+
+- **2026-12-17** — Remix `GtmScripts` accepts `defaultQueryParams` (applied to every container's script and noscript URL; a container's own `queryParams` win). Svelte README: the SvelteKit setup creates the store unconditionally and tracks pages with `afterNavigate`; the old snippet put `$:` inside an `if`, which is not valid Svelte.
 
 - **2026-12-17** — **1.5.1 released** (all 11 packages). Verified from npm: strict CommonJS and ESM type checks pass against the published core with `skipLibCheck: false`.
 - **2026-12-17** — Maintenance:
