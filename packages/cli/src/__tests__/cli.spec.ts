@@ -151,10 +151,9 @@ describe('CLI', () => {
       expect(output).toContain('Please provide a GTM container ID');
     });
 
-    it('shows error for invalid GTM ID in generate', async () => {
-      await run(['generate', 'INVALID']);
-
-      // Invalid GTM ID should trigger an error message
+    it('shows an error and exits 1 for an invalid GTM ID in generate', async () => {
+      await expect(run(['generate', 'INVALID'])).rejects.toThrow('process.exit called');
+      expect(processExitSpy).toHaveBeenCalledWith(1);
       expect(consoleLogSpy).toHaveBeenCalled();
     });
 
@@ -227,6 +226,84 @@ describe('CLI', () => {
       } catch {
         // May or may not throw depending on implementation
       }
+    });
+  });
+
+  describe('for scripts and coding agents', () => {
+    let stdoutSpy: jest.SpyInstance;
+    const json = (): Record<string, any> => JSON.parse(stdoutSpy.mock.calls.map((call) => call[0]).join(''));
+
+    beforeEach(() => {
+      stdoutSpy = jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
+      process.exitCode = undefined;
+    });
+
+    afterEach(() => {
+      stdoutSpy.mockRestore();
+      process.exitCode = undefined;
+    });
+
+    it('--json prints exactly one JSON document and nothing for humans', async () => {
+      await run(['detect', '--json']);
+
+      expect(consoleLogSpy).not.toHaveBeenCalled();
+      const out = json();
+      expect(out.ok).toBe(true);
+      expect(out.command).toBe('detect');
+      expect(Array.isArray(out.packages)).toBe(true);
+      expect(typeof out.installCommand).toBe('string');
+    });
+
+    it('--json reports errors with a stable code and exit code 1, without calling process.exit', async () => {
+      await run(['generate', 'G-NOTGTM', '--json']);
+
+      expect(processExitSpy).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+      expect(json()).toMatchObject({ ok: false, error: { code: 'invalid_container_id' } });
+    });
+
+    it('validate exits 1 for an invalid ID so scripts can rely on the exit code', async () => {
+      await run(['validate', 'UA-12345-1', '--json']);
+      expect(process.exitCode).toBe(1);
+      expect(json()).toMatchObject({ ok: false, valid: false });
+    });
+
+    it('init --json never prompts, and does not write files without --write', async () => {
+      await run(['init', 'GTM-AGENT01', '--json', '--no-install', '--framework', 'react']);
+
+      expect(mockRl.question).not.toHaveBeenCalled();
+      expect(mockFs.writeFileSync).not.toHaveBeenCalled();
+      const out = json();
+      expect(out).toMatchObject({
+        ok: true,
+        command: 'init',
+        framework: 'react',
+        containerId: 'GTM-AGENT01',
+        installed: null
+      });
+      expect(out.files.length).toBeGreaterThan(0);
+      expect(out.files.every((file: { status: string }) => file.status === 'not_written')).toBe(true);
+    });
+
+    it('init --json --write creates files, and leaves existing ones alone without --force', async () => {
+      mockFs.existsSync.mockImplementation((p) => String(p).endsWith('App.tsx'));
+      await run(['init', 'GTM-AGENT02', '--json', '--no-install', '--write', '--framework=react']);
+
+      const statuses = json().files.map((file: { path: string; status: string }) => [file.path, file.status]);
+      expect(statuses).toContainEqual(['src/App.tsx', 'skipped_exists']);
+      expect(statuses.some(([, status]: string[]) => status === 'created')).toBe(true);
+      expect(mockFs.writeFileSync).not.toHaveBeenCalledWith(expect.stringContaining('App.tsx'), expect.anything());
+    });
+
+    it('init --json without a container ID fails instead of waiting for input', async () => {
+      await run(['init', '--json', '--no-install']);
+      expect(mockRl.question).not.toHaveBeenCalled();
+      expect(json()).toMatchObject({ ok: false, error: { code: 'missing_container_id' } });
+    });
+
+    it('rejects an unknown --framework with a clear error', async () => {
+      await run(['detect', '--json', '--framework', 'angular']);
+      expect(json()).toMatchObject({ ok: false, error: { code: 'unknown_framework' } });
     });
   });
 });
