@@ -6,16 +6,16 @@ The migration is **non-destructive**: GTM container IDs, tags, and existing data
 
 ## TL;DR
 
-| Concept                | `react-gtm-module`                 | `@jwiedeman/gtm-kit-react`                         |
-| ---------------------- | ---------------------------------- | -------------------------------------------------- |
-| Init                   | `TagManager.initialize({ gtmId })` | `<GtmProvider config={{ containers: 'GTM-XXX' }}>` |
-| Push an event          | `TagManager.dataLayer({...})`      | `useGtmPush()` / `pushEvent(client, ...)`          |
-| Multiple containers    | Call initialize once per container | `containers: ['GTM-A', 'GTM-B']`                   |
-| StrictMode double-fire | Your problem                       | Handled automatically                              |
-| SSR-safe               | No                                 | Yes (Next, Remix, etc.)                            |
-| Consent Mode v2        | Roll your own                      | `useGtmConsent()` / presets                        |
-| TypeScript             | Loose `DataLayerArgs`              | Full GA4 event types                               |
-| Bundle size (gzip)     | ~3.4 KB                            | Core 3.7 KB + React adapter 2.8 KB                 |
+| Concept                | `react-gtm-module`                 | `@jwiedeman/gtm-kit-react`                                            |
+| ---------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| Init                   | `TagManager.initialize({ gtmId })` | <span v-pre>`<GtmProvider config={{ containers: 'GTM-XXX' }}>`</span> |
+| Push an event          | `TagManager.dataLayer({...})`      | `useGtmPush()` / `pushEvent(client, ...)`                             |
+| Multiple containers    | Call initialize once per container | `containers: ['GTM-A', 'GTM-B']`                                      |
+| StrictMode double-fire | Your problem                       | Handled automatically                                                 |
+| SSR-safe               | No                                 | Yes (Next, Remix, etc.)                                               |
+| Consent Mode v2        | Roll your own                      | `useGtmConsent()` / presets                                           |
+| TypeScript             | Loose `DataLayerArgs`              | Full GA4 event types                                                  |
+| Bundle size (gzip)     | ~3.4 KB                            | About 11.6 KB for the React adapter including core (full import)      |
 
 ## Step 1 — Install & remove
 
@@ -167,7 +167,7 @@ updateConsent({ analytics_storage: 'granted', ad_storage: 'granted' });
 
 ## Verifying the swap worked
 
-Install the [DataLayer Inspector](../../../README.md#datalayer-inspector) in dev:
+Install the [DataLayer Inspector](https://github.com/jwiedeman/GTM-Kit/blob/main/README.md#datalayer-inspector) in dev:
 
 ```tsx
 if (import.meta.env.DEV) {

@@ -49,6 +49,8 @@ jobs:
           - test
           - verify:lightweight
           - verify:cli-templates
+          # Fails on dead links and on markdown the docs site cannot compile.
+          - docs:build
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

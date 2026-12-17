@@ -1215,45 +1215,50 @@ import { setupPageTracking } from '@jwiedeman/gtm-kit-astro/client';
 const cleanup = setupPageTracking();
 ```
 
-### Astro Components
+### Build-Time Helpers
 
-#### GtmHead
+Import from `@jwiedeman/gtm-kit-astro/components` in a layout's frontmatter. (The package
+does not ship `.astro` components; earlier versions of this page documented a `GtmHead`
+component that was never published.)
 
-Convenience component for head that sets up everything.
+#### generateGtmScript(config)
+
+Returns the inline GTM snippet as a string.
 
 ```astro
 ---
-import { GtmHead } from '@jwiedeman/gtm-kit-astro';
+import { generateGtmScript, generateNoscriptTags } from '@jwiedeman/gtm-kit-astro/components';
+
+const gtmScript = generateGtmScript({
+  containers: 'GTM-XXXXXX',
+  consentDefaults: { ad_storage: 'denied', analytics_storage: 'denied' }
+});
+const noscriptTags = generateNoscriptTags({ containers: 'GTM-XXXXXX' });
 ---
 
 <html>
   <head>
-    <GtmHead
-      containers="GTM-XXXXXX"
-      enablePageTracking={true}
-      defaultConsent={{
-        ad_storage: 'denied',
-        analytics_storage: 'denied'
-      }}
-    />
+    <script is:inline set:html={gtmScript} />
   </head>
   <body>
+    {noscriptTags.map((tag) => <noscript><iframe src={tag.src} {...tag.attributes} /></noscript>)}
     <slot />
   </body>
 </html>
 ```
 
-#### Props
+| Option                   | Type                   | Default       | Description                                    |
+| ------------------------ | ---------------------- | ------------- | ---------------------------------------------- |
+| `containers`             | `string \| array`      | _required_    | GTM container ID(s)                            |
+| `host`                   | `string`               | GTM default   | Custom GTM host                                |
+| `dataLayerName`          | `string`               | `'dataLayer'` | Custom dataLayer name                          |
+| `defaultQueryParams`     | `object`               | `undefined`   | Query parameters for every container           |
+| `consentDefaults`        | `ConsentState`         | `undefined`   | Consent defaults, emitted ahead of the snippet |
+| `consentDefaultsOptions` | `ConsentRegionOptions` | `undefined`   | `region` and `waitForUpdate`                   |
 
-| Prop                 | Type              | Default       | Description           |
-| -------------------- | ----------------- | ------------- | --------------------- |
-| `containers`         | `string \| array` | _required_    | GTM container ID(s)   |
-| `host`               | `string`          | GTM default   | Custom GTM host       |
-| `dataLayerName`      | `string`          | `'dataLayer'` | Custom dataLayer name |
-| `defaultConsent`     | `ConsentState`    | `undefined`   | Initial consent state |
-| `enablePageTracking` | `boolean`         | `false`       | Auto-track page views |
-| `pageViewEventName`  | `string`          | `'page_view'` | Page view event name  |
-| `scriptAttributes`   | `object`          | `undefined`   | Script tag attributes |
+#### generateNoscriptTags(config)
+
+Returns `{ id, src, attributes }[]`, one entry per container, for the noscript iframe.
 
 ---
 

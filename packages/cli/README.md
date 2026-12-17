@@ -264,6 +264,15 @@ for (const file of files) {
 
 ---
 
+## Documentation
+
+- [Quick start](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md)
+- [Troubleshooting install issues](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/troubleshooting-install.md)
+- [API reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/API_REFERENCE.md)
+- [All packages and guides](https://github.com/jwiedeman/GTM-Kit#start-here)
+
+---
+
 ## Related Packages
 
 - **Core**: [@jwiedeman/gtm-kit](https://www.npmjs.com/package/@jwiedeman/gtm-kit)

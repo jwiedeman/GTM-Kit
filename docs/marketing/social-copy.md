@@ -1,6 +1,6 @@
 # Launch Social Copy
 
-Draft copy for the React GTM Kit 1.0 launch. Update tracked URLs (`{{url}}`) once the campaign links
+Draft copy for the React GTM Kit 1.0 launch. Update tracked URLs (<span v-pre>`{{url}}`</span>) once the campaign links
 are finalised. Metrics should be tracked via UTM parameters aligned with the KPI dashboard.
 
 ## Twitter / X Thread

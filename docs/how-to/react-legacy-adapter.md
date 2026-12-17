@@ -46,9 +46,9 @@ const withTracker = withGtm({ config, propName: 'tracker' });
 
 ## Migrating to the modern adapter
 
-Once your application can adopt hooks (React 16.8+), migrate to the modern provider incrementally:
+Once your application is on React 18 or later, migrate to the modern provider incrementally:
 
-1. Replace the legacy HOC with the [`GtmProvider`](../../packages/react-modern/src/provider.tsx) at the top of your component tree.
+1. Replace the legacy HOC with the [`GtmProvider`](https://github.com/jwiedeman/GTM-Kit/blob/main/packages/react-modern/src/provider.tsx) at the top of your component tree.
 2. Swap `this.props.gtm.push(...)` for the `useGtmPush` hook inside function components.
 3. Replace consent helpers with the `useGtmConsent` hook so Suspense and StrictMode flows stay in sync.
 4. Remove the legacy adapter once no class components require it; the modern provider handles StrictMode double-mounting and Suspense automatically.

@@ -231,7 +231,8 @@ client.init();
 **Check the dataLayer:**
 
 ```js
-window.dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent');
+// Consent commands are gtag `arguments` objects, not arrays, so convert before filtering.
+window.dataLayer.map((e) => Array.from(e?.length ? e : [])).filter((e) => e[0] === 'consent');
 ```
 
 Should show:
@@ -242,6 +243,9 @@ Should show:
   ['consent', 'update', { ad_storage: 'granted', ... }]
 ]
 ```
+
+If you push consent yourself, do it through a `gtag`-style function
+(`function gtag(){ dataLayer.push(arguments); }`). GTM ignores `dataLayer.push(['consent', ...])`.
 
 **Common issues:**
 

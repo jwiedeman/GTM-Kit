@@ -13,13 +13,7 @@ This document provides comprehensive documentation for all event types supported
 - [Form Tracking Events](#form-tracking-events)
 - [SaaS/Subscription Events](#saassubscription-events)
 - [Error Events](#error-events)
-- [File/Download Events](#filedownload-events)
-- [Authentication Events](#authentication-events)
 - [Engagement Events](#engagement-events)
-- [Communication Events](#communication-events)
-- [Social Events](#social-events)
-- [Search/Filter Events](#searchfilter-events)
-- [Gaming/Gamification Events](#gaminggamification-events)
 - [Extending the Schema](#extending-the-schema)
 - [GTM Container Setup](#gtm-container-setup)
 
@@ -803,6 +797,6 @@ Always verify events in GTM's Preview mode before publishing.
 ## Resources
 
 - [CSV Spec Sheet](./EVENT_SPEC_SHEET.csv) - Full parameter reference
-- [GTM Container](../containers/gtmkit-universal-container.json) - Universal container
-- [Core Package](../packages/core/README.md) - API documentation
+- [GTM Container](https://github.com/jwiedeman/GTM-Kit/blob/main/containers/gtmkit-universal-container.json) - Universal container
+- [Core Package](https://github.com/jwiedeman/GTM-Kit/blob/main/packages/core/README.md) - API documentation
 - [GA4 Event Reference](https://developers.google.com/analytics/devguides/collection/ga4/reference/events) - Official GA4 docs

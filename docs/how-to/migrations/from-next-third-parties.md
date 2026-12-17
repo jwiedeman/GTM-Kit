@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-`<GtmHeadScript>` renders the same script tag as `@next/third-parties` but preserves CSP nonces if you pass `scriptAttributes={{ nonce }}`. `<GtmNoScript>` renders the `<noscript>` iframe fallback Google requires for non-JS clients.
+`<GtmHeadScript>` renders the same script tag as `@next/third-parties` but preserves CSP nonces if you pass <span v-pre>`scriptAttributes={{ nonce }}`</span>. `<GtmNoScript>` renders the `<noscript>` iframe fallback Google requires for non-JS clients.
 
 ## Step 3 — Wire up the React provider
 

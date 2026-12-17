@@ -20,18 +20,21 @@ All packages are optimized for minimal bundle impact. Sizes are measured with gz
 
 ### Package Sizes (gzip)
 
-| Package                           | Size     | Limit  | Notes                   |
-| --------------------------------- | -------- | ------ | ----------------------- |
-| `@jwiedeman/gtm-kit` (core)       | ~3.6 KB  | 4 KB   | Zero dependencies       |
-| `@jwiedeman/gtm-kit-react`        | ~6.8 KB  | 7.5 KB | Includes core           |
-| `@jwiedeman/gtm-kit-react-legacy` | ~6.8 KB  | 7.5 KB | Class component support |
-| `@jwiedeman/gtm-kit-vue`          | ~3.9 KB  | 4.5 KB | Vue 3 only              |
-| `@jwiedeman/gtm-kit-solid`        | ~7.5 KB  | 8 KB   | SolidJS signals         |
-| `@jwiedeman/gtm-kit-svelte`       | ~5.3 KB  | 6 KB   | Svelte stores           |
-| `@jwiedeman/gtm-kit-remix`        | ~6.9 KB  | 7.5 KB | Remix routing           |
-| `@jwiedeman/gtm-kit-next`         | ~13.8 KB | 15 KB  | App Router support      |
-| `@jwiedeman/gtm-kit-nuxt`         | ~8.1 KB  | 9 KB   | Nuxt 3 module           |
-| `@jwiedeman/gtm-kit-astro`        | ~3.7 KB  | 6 KB   | Static + hydration      |
+| Package                           | Size    | Budget  | Notes                             |
+| --------------------------------- | ------- | ------- | --------------------------------- |
+| `@jwiedeman/gtm-kit`              | 8.3 KB  | 8.5 KB  | Core; required by every adapter   |
+| `@jwiedeman/gtm-kit/inspector`    | 1.1 KB  | 2 KB    | Optional dev tool, separate entry |
+| `@jwiedeman/gtm-kit-react`        | 11.6 KB | 12 KB   | React 18+                         |
+| `@jwiedeman/gtm-kit-react-legacy` | 11.6 KB | 12 KB   | React 16+ class components        |
+| `@jwiedeman/gtm-kit-vue`          | 8.7 KB  | 9 KB    | Vue 3.3+                          |
+| `@jwiedeman/gtm-kit-next`         | 7.3 KB  | 15 KB   | Next.js 13.4+                     |
+| `@jwiedeman/gtm-kit-nuxt`         | 8.8 KB  | 9 KB    | Nuxt 3 and 4                      |
+| `@jwiedeman/gtm-kit-svelte`       | 10.0 KB | 10.5 KB | Svelte 4 and 5                    |
+| `@jwiedeman/gtm-kit-solid`        | 12.5 KB | 13 KB   | SolidJS 1                         |
+| `@jwiedeman/gtm-kit-remix`        | 11.6 KB | 12 KB   | Remix 2                           |
+| `@jwiedeman/gtm-kit-astro`        | 8.4 KB  | 8.5 KB  | Astro 3, 4 and 5                  |
+
+Sizes are minified + gzipped for a **full import, including the core package**, as measured by `pnpm size` (size-limit). They are ceilings: bundlers drop what you do not import. CI fails if a package exceeds its budget in `size-limit.config.cjs`.
 
 ### Tree-Shaking
 

@@ -198,7 +198,7 @@ document.getElementById('cta').addEventListener('click', () => {
 
 ## Legacy React
 
-For class components without hooks support (React < 16.8):
+For React 16 and 17, or class components (the hooks adapter needs React 18+):
 
 ### 1. Install
 

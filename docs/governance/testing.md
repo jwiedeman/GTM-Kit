@@ -318,6 +318,8 @@ it('applies consent defaults', () => {
   client.init();
 
   const dataLayer = (globalThis as any).dataLayer;
+  // Consent commands are `arguments` objects in the data layer. This repo's Jest setup
+  // (config/jest.setup.cjs) treats one as equal to an array with the same contents.
   expect(dataLayer).toContainEqual(['consent', 'default', { ad_storage: 'denied' }]);
 });
 ```

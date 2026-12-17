@@ -3,7 +3,7 @@
 _Status: Approved_
 _Owner: Core engineering_
 _Reviewers: Architecture, Developer Experience_
-_Linked task: [TK-015](../../TASKS.md)_
+_Linked task: TK-015 (the task tracker it lived in has since been replaced by [`TODO.md`](https://github.com/jwiedeman/GTM-Kit/blob/main/TODO.md))_
 
 ## 1. Problem statement
 

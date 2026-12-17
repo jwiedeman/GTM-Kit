@@ -313,7 +313,7 @@ const client = createGtmClient({
 # Check bundle size
 pnpm size
 
-# GTM Kit core is ~3.7KB gzipped
+# GTM Kit core is about 8 KB gzipped for a full import (less when tree-shaken)
 # If larger, check for duplicate dependencies
 ```
 

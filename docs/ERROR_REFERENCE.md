@@ -8,7 +8,7 @@ Complete reference of all error messages, warnings, and validation errors in GTM
 
 - [Core Package Errors](#core-package-errors)
 - [Framework Adapter Errors](#framework-adapter-errors)
-- [Validation Errors](#validation-errors)
+- [Container ID Validation Errors](#container-id-validation-errors)
 - [Warning Messages](#warning-messages)
 
 ---
