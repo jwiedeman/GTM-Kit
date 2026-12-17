@@ -35,7 +35,7 @@ pnpm add @jwiedeman/gtm-kit @jwiedeman/gtm-kit-react-legacy
 Use `@jwiedeman/gtm-kit-react-legacy` if:
 
 - You're using class components
-- Your project uses React < 16.8 (no hooks)
+- Your project uses React 16 or 17 (the hooks adapter needs React 18+)
 - You prefer the HOC pattern
 - You're maintaining a legacy codebase
 
@@ -349,6 +349,22 @@ function Button() {
 
 - React 16.0+
 - `@jwiedeman/gtm-kit` (installed automatically as a dependency)
+
+---
+
+## Documentation
+
+- [Quick start](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md)
+- [Consent Mode v2](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/consent.md)
+- [Legacy adapter guide](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/react-legacy-adapter.md)
+- [Migrating from react-gtm-module](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/migrations/from-react-gtm-module.md)
+- [GA4 ecommerce events](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/ga4-ecommerce.md)
+- [Debugging](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/debugging.md)
+- [Troubleshooting and FAQ](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/troubleshooting.md)
+- [Framework gotchas](https://github.com/jwiedeman/GTM-Kit/blob/main/GOTCHAS.md)
+- [Error reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/ERROR_REFERENCE.md)
+- [API reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/API_REFERENCE.md)
+- [All packages and guides](https://github.com/jwiedeman/GTM-Kit#start-here)
 
 ---
 

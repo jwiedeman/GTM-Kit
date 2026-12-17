@@ -6,7 +6,7 @@
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/@jwiedeman/gtm-kit-react)](https://bundlephobia.com/package/@jwiedeman/gtm-kit-react)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![React](https://img.shields.io/badge/React-16.8+-61DAFB.svg?logo=react)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-18+-61DAFB.svg?logo=react)](https://react.dev/)
 
 **React hooks and provider for Google Tag Manager. StrictMode-safe. Zero double-fires.**
 
@@ -69,14 +69,14 @@ function BuyButton() {
 
 ## Features
 
-| Feature             | Description                               |
-| ------------------- | ----------------------------------------- |
-| **StrictMode-Safe** | No double-fires in React development mode |
-| **Hooks-Based**     | Modern React patterns with Context API    |
-| **React 16.8+**     | Works with any modern React version       |
-| **TypeScript**      | Full type definitions included            |
-| **Consent Mode v2** | Built-in GDPR compliance hooks            |
-| **SSR Compatible**  | Safe for Next.js, Remix, etc.             |
+| Feature             | Description                                |
+| ------------------- | ------------------------------------------ |
+| **StrictMode-Safe** | No double-fires in React development mode  |
+| **Hooks-Based**     | Modern React patterns with Context API     |
+| **React 18 and 19** | For React 16/17 use `gtm-kit-react-legacy` |
+| **TypeScript**      | Full type definitions included             |
+| **Consent Mode v2** | Built-in GDPR compliance hooks             |
+| **SSR Compatible**  | Safe for Next.js, Remix, etc.              |
 
 ---
 
@@ -368,8 +368,24 @@ In React development mode with StrictMode, components mount twice. This causes m
 
 ## Requirements
 
-- React 16.8+ (hooks support)
+- React 18 or 19. For React 16 and 17, use [`@jwiedeman/gtm-kit-react-legacy`](https://www.npmjs.com/package/@jwiedeman/gtm-kit-react-legacy).
 - `@jwiedeman/gtm-kit` (installed automatically as a dependency)
+
+---
+
+## Documentation
+
+- [Quick start](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md)
+- [Consent Mode v2](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/consent.md)
+- [React Router page views](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/react-router.md)
+- [Migrating from react-gtm-module](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/migrations/from-react-gtm-module.md)
+- [GA4 ecommerce events](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/ga4-ecommerce.md)
+- [Debugging](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/debugging.md)
+- [Troubleshooting and FAQ](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/troubleshooting.md)
+- [Framework gotchas](https://github.com/jwiedeman/GTM-Kit/blob/main/GOTCHAS.md)
+- [Error reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/ERROR_REFERENCE.md)
+- [API reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/API_REFERENCE.md)
+- [All packages and guides](https://github.com/jwiedeman/GTM-Kit#start-here)
 
 ---
 

@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@jwiedeman/gtm-kit)
 
-**Framework-agnostic Google Tag Manager client. Zero dependencies. 3.7KB gzipped.**
+**Framework-agnostic Google Tag Manager client. Zero dependencies. About 8 KB gzipped for everything, less when tree-shaken.**
 
 The foundation of GTM Kit - works with any JavaScript project, framework, or build system.
 
@@ -51,7 +51,7 @@ pushEvent(gtm, 'purchase', { value: 49.99, currency: 'USD' });
 | Feature                 | Description                            |
 | ----------------------- | -------------------------------------- |
 | **Zero Dependencies**   | No bloat - just what you need          |
-| **3.7KB Gzipped**       | Minimal impact on bundle size          |
+| **~8 KB Gzipped**       | Full import; tree-shakeable            |
 | **Auto-Queue**          | See early events; alert if GTM blocked |
 | **SSR-Safe**            | Works with server-side rendering       |
 | **Consent Mode v2**     | Built-in GDPR compliance support       |
@@ -258,6 +258,20 @@ While `@jwiedeman/gtm-kit` works standalone, we provide framework-specific adapt
 | SolidJS       | `@jwiedeman/gtm-kit-solid`        | `npm install @jwiedeman/gtm-kit @jwiedeman/gtm-kit-solid`        |
 | Remix         | `@jwiedeman/gtm-kit-remix`        | `npm install @jwiedeman/gtm-kit @jwiedeman/gtm-kit-remix`        |
 | Astro         | `@jwiedeman/gtm-kit-astro`        | `npm install @jwiedeman/gtm-kit @jwiedeman/gtm-kit-astro`        |
+
+---
+
+## Documentation
+
+- [Quick start](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md)
+- [Consent Mode v2](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/consent.md)
+- [GA4 ecommerce events](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/ga4-ecommerce.md)
+- [Debugging](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/debugging.md)
+- [Troubleshooting and FAQ](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/troubleshooting.md)
+- [Framework gotchas](https://github.com/jwiedeman/GTM-Kit/blob/main/GOTCHAS.md)
+- [Error reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/ERROR_REFERENCE.md)
+- [API reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/API_REFERENCE.md)
+- [All packages and guides](https://github.com/jwiedeman/GTM-Kit#start-here)
 
 ---
 

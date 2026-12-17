@@ -49,15 +49,15 @@ Returned client methods:
 - `host` defaults to Google; `defaultQueryParams` merge with per-container params.
 - `iframeAttributes` extend the default attributes (`height="0"`, `width="0"`, `style="display:none;visibility:hidden"`, `title="Google Tag Manager"`).
 
-### Auto-queue (race condition protection)
+### Auto-queue (early-event visibility)
 
-The auto-queue system buffers dataLayer pushes that occur before GTM.js loads, then replays them in order once GTM is ready.
+The auto-queue counts dataLayer pushes that occur before GTM.js loads and reports when GTM starts, or never does. It does not re-deliver anything: values pushed early stay in the data layer and gtm.js processes them all when it loads.
 
 - `installAutoQueue(options?)` – Installs automatic buffering on the dataLayer. Returns an `AutoQueueState` object with:
   - `active` – Whether buffering is currently active.
   - `bufferedCount` – Number of events currently buffered.
   - `gtmReady` – Whether GTM has been detected as loaded.
-  - `replay()` – Manually trigger replay (usually automatic).
+  - `replay()` – Stop buffering now and fire `onReplay` (usually automatic). Nothing is pushed again.
   - `uninstall()` – Remove the interceptor and restore original push.
 
 Options:
@@ -66,7 +66,7 @@ Options:
 - `pollInterval` – Interval in ms to check if GTM loaded (default: `50`).
 - `timeout` – Max time in ms to wait before firing `onTimeout` (default: `30000`).
 - `maxBufferSize` – Limit on buffered events to prevent memory issues (default: `1000`).
-- `onReplay(count)` – Callback when buffer replays.
+- `onReplay(count)` – Called once the `gtm.js` start event is seen, with the number of early pushes.
 - `onTimeout(count)` – Callback if timeout reached before GTM loads.
 
 - `createAutoQueueScript(dataLayerName?)` – Returns a minimal inline script string for earliest possible buffering in the HTML `<head>`. Embed this before any other scripts that push to dataLayer.

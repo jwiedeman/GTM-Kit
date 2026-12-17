@@ -4,14 +4,14 @@ A lightweight, production-ready Google Tag Manager integration for any JavaScrip
 
 ## Quick Links
 
-| I want to...                | Go to                                               |
-| --------------------------- | --------------------------------------------------- |
-| Get started quickly         | [Quickstart Guide](/QUICKSTART.md)                  |
-| Understand the architecture | [Architecture Concepts](./concepts/architecture.md) |
-| Set up consent mode         | [Consent Guide](./how-to/consent.md)                |
-| Track ecommerce events      | [GA4 Ecommerce](./how-to/ga4-ecommerce.md)          |
-| Debug issues                | [Troubleshooting](./how-to/troubleshooting.md)      |
-| See the full API            | [API Reference](./reference/api.md)                 |
+| I want to...                | Go to                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| Get started quickly         | [Quickstart Guide](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md) |
+| Understand the architecture | [Architecture Concepts](./concepts/architecture.md)                              |
+| Set up consent mode         | [Consent Guide](./how-to/consent.md)                                             |
+| Track ecommerce events      | [GA4 Ecommerce](./how-to/ga4-ecommerce.md)                                       |
+| Debug issues                | [Troubleshooting](./how-to/troubleshooting.md)                                   |
+| See the full API            | [API Reference](./reference/api.md)                                              |
 
 ## Installation
 
@@ -81,7 +81,7 @@ pushEvent(gtm, 'page_view', { page_path: '/' });
 
 ## Key Features
 
-- **Zero dependencies** in core (3.7KB gzipped)
+- **Zero dependencies** in core (about 8 KB gzipped for a full import, tree-shakeable)
 - **Consent Mode v2** with presets for GDPR compliance
 - **Multi-container** support for complex setups
 - **StrictMode-safe** - no duplicate events in development
@@ -132,4 +132,4 @@ Working example applications in the [examples/](https://github.com/jwiedeman/GTM
 ## Support
 
 - [GitHub Issues](https://github.com/jwiedeman/GTM-Kit/issues) - Bug reports and feature requests
-- [Common Issues](../GOTCHAS.md) - Solutions to frequent problems
+- [Common Issues](https://github.com/jwiedeman/GTM-Kit/blob/main/GOTCHAS.md) - Solutions to frequent problems

@@ -82,7 +82,7 @@ Use browser automation to confirm CMP callbacks reach the data layer in order:
 4. Assert that the data layer shows, in order: `gtm.js`, the consent default, the CMP
    update, and any pre-init events.
 5. Emit another CMP update after initialization and confirm it appends a new
-   `['consent', 'update', ...]` entry.
+   consent `update` command (an `arguments` object; read it with `toCommandArray()`).
 
 The core test suite includes a CMP ordering spec to guard this behavior (`packages/core/src/__tests__/client.spec.ts`). Pair it with a Playwright
 smoke to validate your production CMP payloads and consent cookies end-to-end.

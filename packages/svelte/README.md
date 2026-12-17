@@ -188,17 +188,17 @@ Get a derived store for the whenReady function.
 
 ### Basic Setup
 
+Create the store in the root layout. This is safe during server-side rendering: GTM only
+initializes in the browser, and creating the store on the server too means components can
+call `getGtmContext()` there without throwing.
+
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
   import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
-  import { browser } from '$app/environment';
 
-  // Only create store in browser
-  if (browser) {
-    const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
-    setGtmContext(gtm);
-  }
+  const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
+  setGtmContext(gtm);
 </script>
 
 <slot />
@@ -206,27 +206,24 @@ Get a derived store for the whenReady function.
 
 ### Page Tracking
 
+`afterNavigate` runs in the browser on first load and after every client-side navigation:
+
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
+  import { afterNavigate } from '$app/navigation';
   import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
-  import { page } from '$app/stores';
-  import { browser } from '$app/environment';
 
-  let gtm;
+  const gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
+  setGtmContext(gtm);
 
-  if (browser) {
-    gtm = createGtmStore({ containers: 'GTM-XXXXXX' });
-    setGtmContext(gtm);
-
-    // Track page views
-    $: if ($gtm && $page) {
-      $gtm.push({
-        event: 'page_view',
-        page_path: $page.url.pathname
-      });
-    }
-  }
+  afterNavigate(() => {
+    $gtm.push({
+      event: 'page_view',
+      page_path: window.location.pathname + window.location.search,
+      page_title: document.title
+    });
+  });
 </script>
 
 <slot />
@@ -338,6 +335,21 @@ Full TypeScript support is included:
 
 - Svelte 4.0+ or 5.0+
 - `@jwiedeman/gtm-kit` (installed automatically as a dependency)
+
+---
+
+## Documentation
+
+- [Quick start](https://github.com/jwiedeman/GTM-Kit/blob/main/QUICKSTART.md)
+- [Consent Mode v2](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/consent.md)
+- [SSR and CSP](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/ssr.md)
+- [GA4 ecommerce events](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/ga4-ecommerce.md)
+- [Debugging](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/debugging.md)
+- [Troubleshooting and FAQ](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/how-to/troubleshooting.md)
+- [Framework gotchas](https://github.com/jwiedeman/GTM-Kit/blob/main/GOTCHAS.md)
+- [Error reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/ERROR_REFERENCE.md)
+- [API reference](https://github.com/jwiedeman/GTM-Kit/blob/main/docs/API_REFERENCE.md)
+- [All packages and guides](https://github.com/jwiedeman/GTM-Kit#start-here)
 
 ---
 

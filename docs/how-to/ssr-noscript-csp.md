@@ -51,11 +51,13 @@ When running under strict CSP headers, add the GTM host (or your custom host) to
 If the server pushes consent defaults or a `gtm.js` start event into the data layer before HTML is sent, the client deduplicates those entries during hydration. This prevents double events while still delivering noscript coverage for JavaScript-disabled users.
 
 ```ts
-// Server-side hydration seed
-const dataLayer = [
-  { event: 'gtm.js', 'gtm.start': Date.now() },
-  ['consent', 'default', { ad_storage: 'denied', analytics_storage: 'granted' }]
-];
+// Server side: an inline script that sets the consent defaults before GTM loads.
+// (A plain array such as ['consent', 'default', {...}] would be ignored by gtm.js; consent
+// commands must be gtag `arguments` objects, which this helper produces.)
+import { createConsentDefaultsScript } from '@jwiedeman/gtm-kit';
+
+const consentScript = createConsentDefaultsScript({ ad_storage: 'denied', analytics_storage: 'granted' });
+// <script nonce={nonce}>{consentScript}</script>, placed before the GTM snippet
 ```
 
 ```ts

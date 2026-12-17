@@ -49,10 +49,12 @@ inspects any existing array before it initializes and deduplicates values so hyd
 
 ```ts
 // Example server bootstrapping
-res.locals.dataLayer = [
-  { event: 'gtm.js', 'gtm.start': Date.now() },
-  ['consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' }]
-];
+import { createConsentDefaultsScript } from '@jwiedeman/gtm-kit';
+
+// Render this string in an inline <script> in <head>, BEFORE the GTM snippet.
+// Do not seed consent as a plain array such as ['consent', 'default', {...}]: gtm.js only
+// treats a gtag `arguments` object as a consent command and silently ignores arrays.
+res.locals.consentScript = createConsentDefaultsScript({ analytics_storage: 'denied', ad_storage: 'denied' });
 
 // Client hydration
 import { createGtmClient } from '@jwiedeman/gtm-kit';

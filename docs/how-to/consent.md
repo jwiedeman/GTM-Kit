@@ -116,12 +116,14 @@ window.dataLayer.push(createConsentUpdateCommand({ analytics_storage: 'granted' 
 
 Consent defaults must reach the data layer before any pre-init events so GTM can block measurement until a user grants access. The client enforces this by prioritising queued default commands.
 
-| Scenario                         | Resulting data layer order                                                                     | Impact                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Default queued, no other events  | `gtm.js` → `['consent','default',…]`                                                           | Tags start in the blocked state.                                         |
-| Event queued first, then default | `gtm.js` → `['consent','default',…]` → `{ event: 'page_view' }`                                | Default is promoted ahead of the event so measurement waits for consent. |
-| Multiple defaults queued         | `gtm.js` → `['consent','default', first]` → `['consent','default', second]` → … → other events | Commands flush in the order you defined, keeping overrides predictable.  |
-| Consent update before init       | Queued until init completes; flushes immediately after defaults                                | Late updates cannot race ahead of defaults.                              |
+In the table, `consent default` stands for the gtag command `gtag('consent', 'default', {…})`. It sits in the data layer as an `arguments` object, the only form gtm.js acts on; use `toCommandArray()` from `@jwiedeman/gtm-kit` to read it back as an array.
+
+| Scenario                         | Resulting data layer order                                                           | Impact                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Default queued, no other events  | `gtm.js` → `consent default`                                                         | Tags start in the blocked state.                                         |
+| Event queued first, then default | `gtm.js` → `consent default` → `{ event: 'page_view' }`                              | Default is promoted ahead of the event so measurement waits for consent. |
+| Multiple defaults queued         | `gtm.js` → `consent default (first)` → `consent default (second)` → … → other events | Commands flush in the order you defined, keeping overrides predictable.  |
+| Consent update before init       | Queued until init completes; flushes immediately after defaults                      | Late updates cannot race ahead of defaults.                              |
 
 These semantics prevent accidental data pushes before consent is established, even when components race to enqueue events during hydration or StrictMode remounts.
 

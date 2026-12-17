@@ -12,8 +12,6 @@ _(nothing right now)_
 
 ## Todo — Should-fix
 
-- **Svelte README "Page Tracking" snippet is invalid Svelte** — it puts `$:` inside an `if` block. The SSR half of the old item is fixed: `createGtmStore` no longer initializes on the server, so the layout can create the store and set the context unconditionally (the CLI template does this). The README should show the same pattern as the CLI template (`afterNavigate`).
-- **Remix `GtmScripts` omits `defaultQueryParams`** — per-container `queryParams` work, but there is no way to set parameters for all containers, unlike Next's `GtmHeadScript`.
 - **`initialized` is not reactive after a manual `init()`** in the Svelte store and Solid context: it now reads correctly, but subscribers are not notified when `client.init()` is called by hand with `autoInit: false`.
 
 - **Next `useTrackPageViews` always calls `useSearchParams()`** — even with `includeSearchParams: false`, and the README mounts it without `<Suspense>`, which fails `next build` on static routes in Next 14.1+. The CLI template now adds the boundary; the README and the hook do not.
@@ -29,6 +27,16 @@ _(nothing right now)_
 - **Nuxt CI coverage** — Nuxt is skipped in CI due to `oxc-parser` native binding. Revisit with newer Nuxt versions; currently gated via `CI=true` in `e2e/playwright.config.ts:12` and `--filter '!@gtm-kit/example-nuxt-app'` in `.github/workflows/*.yml`.
 
 ## Done
+
+- **2026-12-17** — Documentation pass:
+  - **Wrong advice removed.** `docs/how-to/ssr.md` and `ssr-noscript-csp.md` told readers to seed consent defaults as a plain array, which gtm.js ignores; they now use `createConsentDefaultsScript()`. `GOTCHAS.md`, the consent and CMP guides and the testing guide explain that consent commands are `arguments` objects. `docs/API_REFERENCE.md` documented an Astro `GtmHead` component that was never published; it now documents the two helpers. `docs/reference/api.md` no longer says auto-queue replays events.
+  - **Numbers made true.** Three size tables disagreed with each other and with reality (core was listed as 3.6, 3.7 and 5.3 KB; a full import measures 8.3 KB). All now show the size-limit measurements and say what they measure. README test counts and the support matrix are updated (1,072 unit tests; React adapter needs 18+).
+  - **Navigation.** Root README gains a "Start Here" section: a package table linking each README and npm page, and an "I want to…" table linking the guides. Every package README gains a Documentation section with absolute links (so they work on npmjs.com).
+  - **Links.** 9 broken relative links and anchors fixed; a table of contents listed six sections that do not exist. 11 links from `docs/` to files outside it are now GitHub URLs, so they work on the docs site too.
+  - **Docs site builds again.** `pnpm docs:build` had been failing on `{{ }}` inside inline code in three pages. Fixed, and `docs:build` is now a CI task.
+  - Checked while writing the consent docs: with real gtm.js it makes no difference whether the consent default sits before or after the `gtm.js` start event in the dataLayer when GTM loads (`wasSetLate` is false either way), so the client's ordering is left as it is.
+
+- **2026-12-17** — Remix `GtmScripts` accepts `defaultQueryParams` (applied to every container's script and noscript URL; a container's own `queryParams` win). Svelte README: the SvelteKit setup creates the store unconditionally and tracks pages with `afterNavigate`; the old snippet put `$:` inside an `if`, which is not valid Svelte.
 
 - **2026-12-17** — **1.5.1 released** (all 11 packages). Verified from npm: strict CommonJS and ESM type checks pass against the published core with `skipLibCheck: false`.
 - **2026-12-17** — Maintenance:

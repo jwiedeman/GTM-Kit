@@ -77,7 +77,7 @@ The beta release will include:
 
 - **Bug reports**: [GitHub Issues](https://github.com/jwiedeman/GTM-Kit/issues)
 - **Feature requests**: [GitHub Issues](https://github.com/jwiedeman/GTM-Kit/issues)
-- **Security concerns**: See [SECURITY.md](../../SECURITY.md)
+- **Security concerns**: See [SECURITY.md](https://github.com/jwiedeman/GTM-Kit/blob/main/SECURITY.md)
 
 ## Thank You
 

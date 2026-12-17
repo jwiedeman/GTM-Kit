@@ -1,6 +1,6 @@
 # Nuxt 3 + GTM Kit Example
 
-This example demonstrates how to integrate GTM Kit with a Nuxt 3 application, including SSR support and automatic page tracking.
+This example demonstrates how to integrate GTM Kit with a Nuxt 3 application, including SSR support and page-view tracking with `useTrackPageViews`.
 
 ## Quick Start
 
@@ -17,7 +17,7 @@ Open http://localhost:3000 to view the app.
 ## Features Demonstrated
 
 - Client-side GTM initialization (SSR-safe)
-- Automatic page view tracking with Nuxt Router
+- Page-view tracking on route changes with `useTrackPageViews`
 - Consent Mode v2 with GDPR defaults
 - Cookie banner with consent management
 - Event tracking from Vue components
@@ -72,7 +72,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 });
 ```
 
-### 3. Add Automatic Page Tracking (app.vue)
+### 3. Add Page Tracking (app.vue)
 
 ```vue
 <script setup lang="ts">

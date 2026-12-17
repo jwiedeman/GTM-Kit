@@ -93,5 +93,5 @@ Because the router lives inside the provider, you can continue to use `useGtmPus
 `useGtmConsent` anywhere in your route tree. The StrictMode-safe guard keeps page view pushes
 idempotent while other custom events (such as CTA clicks or ecommerce steps) remain unaffected.
 
-For a full working example, run the [`examples/react-strict-mode`](../../examples/react-strict-mode)
+For a full working example, run the [`examples/react-strict-mode`](https://github.com/jwiedeman/GTM-Kit/tree/main/examples/react-strict-mode)
 project which now includes a React Router integration.
