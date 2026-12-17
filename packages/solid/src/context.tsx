@@ -132,8 +132,10 @@ export function GtmProvider(props: GtmProviderProps): JSX.Element {
     isReady: () => client.isReady(),
     whenReady: () => client.whenReady(),
     onReady: (callback: (loadState: ScriptLoadState[]) => void) => client.onReady(callback),
+    // Reads through to the client as well, so it is true after a manual client.init()
+    // when autoInit is false (it used to stay false forever in that case).
     get initialized() {
-      return state.initialized;
+      return state.initialized || client.isInitialized();
     }
   };
 

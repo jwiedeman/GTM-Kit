@@ -79,6 +79,7 @@ export function createGtmStore(options: GtmStoreOptions): Writable<GtmStoreValue
   const { autoInit = true, onBeforeInit, ...clientOptions } = options;
 
   const client = createGtmClient(clientOptions);
+  let autoInitialized = false;
 
   const initialValue: GtmStoreValue = {
     client,
@@ -90,7 +91,12 @@ export function createGtmStore(options: GtmStoreOptions): Writable<GtmStoreValue
     isReady: () => client.isReady(),
     whenReady: () => client.whenReady(),
     onReady: (callback: (state: ScriptLoadState[]) => void) => client.onReady(callback),
-    initialized: false
+    // Reads through to the client, so it is also true after a manual client.init() when
+    // autoInit is false (it used to stay false forever in that case). It is a getter on
+    // this object: spreading the store value into a new object freezes it at that moment.
+    get initialized(): boolean {
+      return autoInitialized || (typeof client.isInitialized === 'function' && client.isInitialized());
+    }
   };
 
   const store = writable<GtmStoreValue>(initialValue);
@@ -107,7 +113,9 @@ export function createGtmStore(options: GtmStoreOptions): Writable<GtmStoreValue
   // on this client and are dropped with it.
   if (autoInit && typeof document !== 'undefined') {
     client.init();
-    store.update((s) => ({ ...s, initialized: true }));
+    autoInitialized = true;
+    // Same object, so the `initialized` getter stays live; set() still notifies subscribers.
+    store.set(initialValue);
   }
 
   return store;

@@ -1,7 +1,13 @@
 import { render, waitFor } from '@testing-library/react';
 import React, { StrictMode } from 'react';
 import type { ComponentType, JSX } from 'react';
-import { withGtm, type LegacyGtmApi, type LegacyGtmProps, type WithGtmOptions } from '../with-gtm';
+import {
+  resetSharedGtmClients,
+  withGtm,
+  type LegacyGtmApi,
+  type LegacyGtmProps,
+  type WithGtmOptions
+} from '../with-gtm';
 import { createGtmClient } from '@jwiedeman/gtm-kit';
 import type {
   ConsentRegionOptions,
@@ -67,6 +73,8 @@ const mockedCreateClient = jest.mocked(createGtmClient);
 
 describe('withGtm', () => {
   beforeEach(() => {
+    // Clients are shared per configuration across wrapped components; start each test clean.
+    resetSharedGtmClients();
     mockedCreateClient.mockReset();
   });
 
@@ -192,5 +200,50 @@ describe('withGtm', () => {
     await findByText('custom');
 
     expect(client.push).toHaveBeenCalledWith({ event: 'custom-prop' });
+  });
+
+  it('shares one client between components wrapped with the same configuration', async () => {
+    const client = createMockClient();
+    (createGtmClient as jest.Mock).mockReturnValue(client);
+    const config: CreateGtmClientOptions = { containers: 'GTM-SHARED' };
+
+    const First = withGtm({ config })(({ gtm }: LegacyGtmProps) => (
+      <button type="button" onClick={() => gtm.push({ event: 'first' })}>
+        first
+      </button>
+    ));
+    // A separate withGtm() call with an equal (not identical) config object, as in the README.
+    const Second = withGtm({ config: { containers: 'GTM-SHARED' } })(({ gtm }: LegacyGtmProps) => (
+      <button type="button" onClick={() => gtm.push({ event: 'second' })}>
+        second
+      </button>
+    ));
+
+    const first = render(<First />);
+    const second = render(<Second />);
+
+    expect(createGtmClient).toHaveBeenCalledTimes(1);
+    expect(client.init).toHaveBeenCalledTimes(1);
+
+    // Unmounting one of them must not tear GTM down for the other.
+    first.unmount();
+    expect(client.teardown).not.toHaveBeenCalled();
+
+    second.getByText('second').click();
+    expect(client.push).toHaveBeenCalledWith({ event: 'second' });
+
+    second.unmount();
+    expect(client.teardown).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses separate clients for different configurations', () => {
+    (createGtmClient as jest.Mock).mockImplementation(() => createMockClient());
+
+    const A = withGtm({ config: { containers: 'GTM-AAA' } })(() => <span>a</span>);
+    const B = withGtm({ config: { containers: 'GTM-BBB' } })(() => <span>b</span>);
+    render(<A />);
+    render(<B />);
+
+    expect(createGtmClient).toHaveBeenCalledTimes(2);
   });
 });

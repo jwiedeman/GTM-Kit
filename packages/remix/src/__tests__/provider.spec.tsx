@@ -64,6 +64,66 @@ describe('@jwiedeman/gtm-kit-remix Provider', () => {
       expect(result.push).toBeInstanceOf(Function);
     });
 
+    it('tears GTM down after a real unmount', () => {
+      jest.useFakeTimers();
+      try {
+        let client: { teardown: jest.Mock; init: jest.Mock } | undefined;
+        const Capture = () => {
+          client = useGtmClient() as unknown as { teardown: jest.Mock; init: jest.Mock };
+          return null;
+        };
+
+        const { unmount } = render(
+          <GtmProvider config={{ containers: 'GTM-UNMOUNT' }}>
+            <Capture />
+          </GtmProvider>
+        );
+        expect(client?.init).toHaveBeenCalledTimes(1);
+
+        unmount();
+        // Teardown is deferred briefly so a StrictMode remount can cancel it.
+        expect(client?.teardown).not.toHaveBeenCalled();
+        act(() => {
+          jest.advanceTimersByTime(200);
+        });
+        expect(client?.teardown).toHaveBeenCalledTimes(1);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('does not restart or tear down GTM when the parent re-renders with new callbacks', () => {
+      jest.useFakeTimers();
+      try {
+        let client: { teardown: jest.Mock; init: jest.Mock } | undefined;
+        const Capture = () => {
+          client = useGtmClient() as unknown as { teardown: jest.Mock; init: jest.Mock };
+          return null;
+        };
+        const tree = () => (
+          <GtmProvider
+            config={{ containers: 'GTM-RERENDER' }}
+            onBeforeInit={() => undefined}
+            onAfterInit={() => undefined}
+          >
+            <Capture />
+          </GtmProvider>
+        );
+
+        const { rerender } = render(tree());
+        rerender(tree());
+        rerender(tree());
+        act(() => {
+          jest.advanceTimersByTime(500);
+        });
+
+        expect(client?.init).toHaveBeenCalledTimes(1);
+        expect(client?.teardown).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('calls onBeforeInit before initialization', () => {
       const onBeforeInit = jest.fn();
 
