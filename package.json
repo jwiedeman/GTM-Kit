@@ -37,6 +37,7 @@
     "verify:runtime-deps": "node scripts/check-runtime-deps.mjs",
     "verify:tree-shaking": "node scripts/verify-tree-shaking.mjs",
     "verify:cli-templates": "node scripts/check-cli-templates.mjs",
+    "conformance": "playwright test -c conformance/playwright.config.ts",
     "size": "size-limit --config size-limit.config.cjs",
     "verify:lightweight": "pnpm run verify:runtime-deps && pnpm run size && pnpm run verify:tree-shaking",
     "examples:smoke": "node scripts/examples/run-tracking-scenarios.mjs",

@@ -8,6 +8,7 @@ Works with React, Vue, Next.js, Nuxt, Svelte, SolidJS, Remix, Astro, or vanilla 
 
 [![CI](https://github.com/jwiedeman/GTM-Kit/actions/workflows/ci.yml/badge.svg)](https://github.com/jwiedeman/GTM-Kit/actions/workflows/ci.yml)
 [![E2E](https://github.com/jwiedeman/GTM-Kit/actions/workflows/e2e.yml/badge.svg)](https://github.com/jwiedeman/GTM-Kit/actions/workflows/e2e.yml)
+[![Verified against real gtm.js](https://github.com/jwiedeman/GTM-Kit/actions/workflows/conformance.yml/badge.svg)](conformance/README.md)
 [![codecov](https://codecov.io/gh/jwiedeman/GTM-Kit/graph/badge.svg)](https://codecov.io/gh/jwiedeman/GTM-Kit)
 ![Tests](https://img.shields.io/badge/tests-1072_passed-brightgreen?logo=jest&logoColor=white)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

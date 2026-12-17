@@ -1,0 +1,53 @@
+name: Conformance
+
+# Runs GTM Kit against the real gtm.js and checks what Google Tag Manager actually did with
+# the dataLayer, by reading GTM's own state. It needs the network and a real container, so
+# it is not a pull-request gate. It runs every night (to notice when Google changes
+# behaviour), after every change to core on main, and on demand.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/core/**'
+      - 'conformance/**'
+      - '.github/workflows/conformance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gtm:
+    name: against real gtm.js
+    # Pinned for the same reason as e2e: the Playwright version in use has no browser build
+    # for ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    env:
+      # A real, public container ID. Set as a repository variable (Settings > Secrets and
+      # variables > Actions > Variables). Every request except gtm.js itself is blocked by
+      # the harness, so no tag in that container can send anything.
+      GTM_CONFORMANCE_CONTAINER: ${{ vars.GTM_CONFORMANCE_CONTAINER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install || pnpm install --ignore-scripts
+      - name: Fail clearly if no container is configured
+        if: ${{ env.GTM_CONFORMANCE_CONTAINER == '' }}
+        run: |
+          echo "::error::Repository variable GTM_CONFORMANCE_CONTAINER is not set; the conformance suite cannot run."
+          exit 1
+      - name: Build core
+        run: pnpm --filter @jwiedeman/gtm-kit build
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run conformance suite
+        run: pnpm run conformance
