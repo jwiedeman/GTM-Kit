@@ -70,10 +70,8 @@ const noscriptTags = generateNoscriptTags({ containers });
 </html>
 ```
 
-> **About `<GtmHead />`, `<GtmScript />` and `<GtmNoScript />`.** Earlier versions of this README
-> told you to import these from `@jwiedeman/gtm-kit-astro/components`. They are not in the
-> published package (through 1.4.0), so that import cannot resolve. Use the helpers above.
-> The component sections further down describe an API that is not available yet.
+> Earlier versions of this README showed `<GtmHead />`, `<GtmScript />` and `<GtmNoScript />`
+> components. They were never included in the published package; use the helpers above.
 
 ### Option 2: Client-Side API
 
@@ -117,58 +115,27 @@ For programmatic control:
 
 ---
 
-## Components
+## Build-Time Helpers
 
-> **Not published yet.** The three components below are not included in the npm package
-> (through 1.4.0). Use `generateGtmScript()` and `generateNoscriptTags()` as shown in the Quick
-> Start until they ship.
+Import these from `@jwiedeman/gtm-kit-astro/components` in a layout's frontmatter.
 
-### `<GtmHead />`
+### `generateGtmScript(config)`
 
-All-in-one component for the `<head>` section. Includes script loading, consent setup, and optional page tracking.
+Returns the inline GTM snippet as a string, one per container.
 
-```astro
-<GtmHead
-  containers="GTM-XXXXXX"
-  enablePageTracking
-  defaultConsent={{
-    ad_storage: 'denied',
-    analytics_storage: 'denied'
-  }}
-  pageViewEventName="page_view"
-/>
-```
+| Option                   | Description                                                  |
+| ------------------------ | ------------------------------------------------------------ |
+| `containers`             | Container ID, or an array of IDs / `{ id, queryParams }`.    |
+| `dataLayerName`          | Custom dataLayer name. Default `dataLayer`.                  |
+| `host`                   | Custom GTM host, for server-side tagging.                    |
+| `defaultQueryParams`     | Query parameters added to every container (e.g. `gtm_auth`). |
+| `consentDefaults`        | Consent Mode defaults, emitted ahead of the snippet.         |
+| `consentDefaultsOptions` | `region` and `waitForUpdate` for `consentDefaults`.          |
 
-#### Props
+### `generateNoscriptTags(config)`
 
-| Prop                 | Type                 | Default                            | Description                     |
-| -------------------- | -------------------- | ---------------------------------- | ------------------------------- |
-| `containers`         | `string \| string[]` | Required                           | GTM container ID(s)             |
-| `host`               | `string`             | `https://www.googletagmanager.com` | Custom GTM host                 |
-| `dataLayerName`      | `string`             | `dataLayer`                        | Custom dataLayer name           |
-| `defaultConsent`     | `ConsentState`       | -                                  | Default consent state           |
-| `enablePageTracking` | `boolean`            | `false`                            | Enable automatic page tracking  |
-| `pageViewEventName`  | `string`             | `page_view`                        | Custom page view event name     |
-| `scriptAttributes`   | `object`             | -                                  | Script attributes (nonce, etc.) |
-
-### `<GtmScript />`
-
-Generates GTM script tags for the `<head>`.
-
-```astro
-<GtmScript
-  containers="GTM-XXXXXX"
-  scriptAttributes={{ nonce: 'abc123' }}
-/>
-```
-
-### `<GtmNoScript />`
-
-Generates noscript iframe fallback for the `<body>`.
-
-```astro
-<GtmNoScript containers="GTM-XXXXXX" />
-```
+Returns `{ id, src, attributes }` for each container's noscript iframe. Takes the same
+`containers`, `host`, `defaultQueryParams` and `dataLayerName`, plus `iframeAttributes`.
 
 ---
 
@@ -239,16 +206,25 @@ trackPageView({
 
 ### Setting Default Consent
 
+Set the defaults where the GTM snippet is generated, so they are in the page before GTM loads:
+
 ```astro
-<GtmHead
-  containers="GTM-XXXXXX"
-  defaultConsent={{
+---
+import { generateGtmScript } from '@jwiedeman/gtm-kit-astro/components';
+
+const gtmScript = generateGtmScript({
+  containers: 'GTM-XXXXXX',
+  consentDefaults: {
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
     analytics_storage: 'denied'
-  }}
-/>
+  },
+  consentDefaultsOptions: { waitForUpdate: 500 }
+});
+---
+
+<script is:inline set:html={gtmScript} />
 ```
 
 ### Updating Consent After User Choice
@@ -274,28 +250,36 @@ updateConsent({
 
 ## View Transitions Integration
 
-GTM Kit automatically tracks page views when using Astro's View Transitions. Just enable page tracking:
+Render GTM in the layout as in the Quick Start, then start page tracking from a client script.
+`setupPageTracking()` sends the first page view and one for every View Transitions navigation.
 
 ```astro
 ---
-import { GtmHead } from '@jwiedeman/gtm-kit-astro/components';
+import { generateGtmScript } from '@jwiedeman/gtm-kit-astro/components';
 import { ViewTransitions } from 'astro:transitions';
+
+const gtmScript = generateGtmScript({ containers: 'GTM-XXXXXX' });
 ---
+
 <html>
   <head>
     <ViewTransitions />
-    <GtmHead
-      containers="GTM-XXXXXX"
-      enablePageTracking
-    />
+    <script is:inline set:html={gtmScript} />
   </head>
   <body>
     <slot />
+    <script>
+      import { initGtm, setupPageTracking } from '@jwiedeman/gtm-kit-astro';
+
+      // Attaches to the GTM already loaded by the snippet above; it is not loaded twice.
+      initGtm({ containers: 'GTM-XXXXXX' });
+      setupPageTracking();
+    </script>
   </body>
 </html>
 ```
 
-Page views are automatically tracked on:
+Page views are tracked on:
 
 - Initial page load
 - Client-side navigation via View Transitions
@@ -306,21 +290,20 @@ Page views are automatically tracked on:
 ## Multiple Containers
 
 ```astro
-<GtmHead
-  containers={['GTM-XXXXXX', 'GTM-YYYYYY']}
-  enablePageTracking
-/>
+---
+const gtmScript = generateGtmScript({ containers: ['GTM-XXXXXX', 'GTM-YYYYYY'] });
+const noscriptTags = generateNoscriptTags({ containers: ['GTM-XXXXXX', 'GTM-YYYYYY'] });
+---
 ```
 
 ---
 
 ## CSP (Content Security Policy)
 
+The snippet is an inline script, so give its element your nonce:
+
 ```astro
-<GtmHead
-  containers="GTM-XXXXXX"
-  scriptAttributes={{ nonce: 'your-nonce-value' }}
-/>
+<script is:inline nonce={nonce} set:html={gtmScript} />
 ```
 
 ---
@@ -336,7 +319,7 @@ GTM Kit is fully compatible with Astro's [island architecture](https://docs.astr
 │                    Static HTML Shell                     │
 │  ┌─────────────────────────────────────────────────┐    │
 │  │ <head>                                          │    │
-│  │   <GtmHead /> ← Injects GTM script (static)    │    │
+│  │   GTM snippet ← rendered into the layout       │    │
 │  └─────────────────────────────────────────────────┘    │
 │  ┌─────────────────────────────────────────────────┐    │
 │  │ <body>                                          │    │
@@ -352,7 +335,7 @@ GTM Kit is fully compatible with Astro's [island architecture](https://docs.astr
 
 ### Key Concepts
 
-1. **GTM loads globally**: The `<GtmHead />` component injects GTM scripts into the static HTML shell. This means GTM is available to all islands without re-initialization.
+1. **GTM loads globally**: The snippet from `generateGtmScript()` is part of the static HTML shell. This means GTM is available to all islands without re-initialization.
 
 2. **Islands can push events**: Any hydrated island (React, Vue, Svelte, etc.) can import and use the `push()` function to send events.
 
@@ -391,12 +374,14 @@ export default function AddToCart({ product }) {
 ```astro
 ---
 // src/pages/product.astro
-import { GtmHead } from '@jwiedeman/gtm-kit-astro/components';
+import { generateGtmScript } from '@jwiedeman/gtm-kit-astro/components';
 import AddToCart from '../components/AddToCart';
+
+const gtmScript = generateGtmScript({ containers: 'GTM-XXXXXX' });
 ---
 <html>
   <head>
-    <GtmHead containers="GTM-XXXXXX" enablePageTracking />
+    <script is:inline set:html={gtmScript} />
   </head>
   <body>
     <h1>Product Page</h1>
@@ -462,7 +447,7 @@ Different Astro hydration directives affect when your island can push events:
 
 ### Best Practices
 
-1. **Initialize once in layout**: Place `<GtmHead />` in your base layout, not in individual pages.
+1. **Initialize once in layout**: Render the GTM snippet in your base layout, not in individual pages.
 
 2. **Don't re-initialize in islands**: The `push()` function works without re-initializing GTM.
 
@@ -497,7 +482,7 @@ export default defineConfig({
 });
 ```
 
-The `<GtmHead />` component generates static script tags that work identically in both modes.
+`generateGtmScript()` produces a static inline script that works identically in both modes.
 
 ---
 

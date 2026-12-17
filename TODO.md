@@ -10,8 +10,6 @@ _(nothing right now)_
 
 - **Wire Codecov upload** — `CODECOV_TOKEN` secret is not set in GitHub repo settings, so `codecov/codecov-action@v6` in `.github/workflows/ci.yml` silently skips. This is why the README badge reads "unknown." See _Codecov setup_ below.
 
-- **Astro: the README's recommended components are not shipped** — `GtmHead.astro`, `GtmScript.astro`, `GtmNoScript.astro` are not exported from `packages/astro/src/components/index.ts` and are absent from the published 1.2.2 tarball, so `import { GtmHead } from '@jwiedeman/gtm-kit-astro/components'` cannot resolve. Reviewer also reported that, as written, `GtmHead.astro` uses a bare `import()` inside `define:vars` (cannot load in a browser), never renders `initScript` (no `gtm.js` event), and gives the inline script no nonce. Either ship and fix them or remove them from the README. Found by review 2026-12-16, checked against unpkg by the reviewer, not re-verified by hand.
-
 ## Todo — Should-fix
 
 - **Svelte README "Page Tracking" snippet is invalid Svelte** — it puts `$:` inside an `if` block. The SSR half of the old item is fixed: `createGtmStore` no longer initializes on the server, so the layout can create the store and set the context unconditionally (the CLI template does this). The README should show the same pattern as the CLI template (`afterNavigate`).
@@ -25,6 +23,9 @@ _(nothing right now)_
 
 ## Todo — Nice-to-have
 
+- **Astro components (`GtmHead.astro`, `GtmScript.astro`, `GtmNoScript.astro`)** exist in `packages/astro/src/components/` but are not exported or published. As of 2026-12-17 the README no longer mentions them and uses `generateGtmScript()` / `generateNoscriptTags()` throughout, so nothing is broken for users. To ship them: publish the `.astro` files (they are not in `dist`), and fix what a 2026-12-16 review found in them: a bare `import()` inside `define:vars`, `initScript` never rendered, and no nonce on the inline script. Otherwise delete the three files.
+- **Make the CLI template type-check permanent.** On 2026-12-17 the generated React, Remix, Solid and Next setups were written to disk and compiled against each adapter's source with `tsc` (all clean; deliberate errors were caught). That was a one-off; it should be a script run in CI. Vue, Nuxt, Svelte and Astro templates are single-file components and are only covered by the import-name test.
+
 - **Enrich example-app READMEs** — most are 22-37 line stubs; `examples/nuxt-app/README.md` (238 lines) is the template to match.
 - **Nuxt CI coverage** — Nuxt is skipped in CI due to `oxc-parser` native binding. Revisit with newer Nuxt versions; currently gated via `CI=true` in `e2e/playwright.config.ts:12` and `--filter '!@gtm-kit/example-nuxt-app'` in `.github/workflows/*.yml`.
 
@@ -36,6 +37,7 @@ _(nothing right now)_
   - **nuxt:** `useNuxtGtmReady`, `useNuxtIsGtmReady`, `useIsGtmReady` and the `TrackPageViewsOptions` type are exported.
   - **svelte / solid:** `initialized` reads through to the client, so it is true after a manual `client.init()` with `autoInit: false`.
   - **READMEs and descriptions:** Next nonce example uses async `headers()`; React example no longer calls a hook conditionally; core is described as a dependency, not a peer dependency, in nine READMEs; Remix no longer claims React Router v6; Nuxt no longer claims a native module or automatic page tracking and documents `useTrackPageViews`; CLI programmatic example uses the real exports and the framework table lists all nine; package descriptions no longer advertise Svelte "actions", "Vue Router support" or a Nuxt "module".
+  - **Astro README:** every remaining example that used the unpublished components (consent, View Transitions, multiple containers, CSP, islands) now uses the shipped helpers, and the component reference is replaced by a reference for `generateGtmScript()` and `generateNoscriptTags()`.
 
 - **2026-12-17** — Round 3:
   - **Types:** every package declared one `types` file for both `import` and `require`, so CommonJS consumers on `node16`/`nodenext` got ESM-flavoured declarations. Now declared per condition, with `typesVersions` for the `inspector` and `components` subpaths. All 11 packed tarballs pass `@arethetypeswrong/cli` with no problems. (This closes the `exports["."].types` item.)
