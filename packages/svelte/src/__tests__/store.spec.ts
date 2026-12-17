@@ -7,22 +7,26 @@ import { createGtmStore, destroyGtmStore } from '../store';
 
 // Mock the core package
 jest.mock('@jwiedeman/gtm-kit', () => ({
-  createGtmClient: jest.fn((options) => ({
-    init: jest.fn(),
-    push: jest.fn(),
-    setConsentDefaults: jest.fn(),
-    updateConsent: jest.fn(),
-    whenReady: jest.fn().mockResolvedValue([{ status: 'loaded' }]),
-    onReady: jest.fn((cb) => {
-      cb([{ status: 'loaded' }]);
-      return () => {
-        /* cleanup */
-      };
-    }),
-    teardown: jest.fn(),
-    isInitialized: jest.fn().mockReturnValue(true),
-    options
-  }))
+  createGtmClient: jest.fn((options) => {
+    const init = jest.fn();
+    return {
+      init,
+      push: jest.fn(),
+      setConsentDefaults: jest.fn(),
+      updateConsent: jest.fn(),
+      whenReady: jest.fn().mockResolvedValue([{ status: 'loaded' }]),
+      onReady: jest.fn((cb) => {
+        cb([{ status: 'loaded' }]);
+        return () => {
+          /* cleanup */
+        };
+      }),
+      teardown: jest.fn(),
+      // true only once init() has run, like the real client
+      isInitialized: jest.fn(() => init.mock.calls.length > 0),
+      options
+    };
+  })
 }));
 
 describe('@jwiedeman/gtm-kit-svelte', () => {
@@ -245,5 +249,16 @@ describe('destroyGtmStore', () => {
 
     const storeValue = get(store);
     expect(storeValue.initialized).toBe(false);
+  });
+
+  describe('initialized flag', () => {
+    it('becomes true after a manual client.init() when autoInit is false', () => {
+      const { get } = jest.requireActual('svelte/store') as typeof import('svelte/store');
+      const store = createGtmStore({ containers: 'GTM-MANUAL', autoInit: false });
+
+      expect(get(store).initialized).toBe(false);
+      get(store).client.init();
+      expect(get(store).initialized).toBe(true);
+    });
   });
 });

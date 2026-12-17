@@ -139,7 +139,11 @@ export const GtmPlugin = {
     }
 
     // Auto-initialize if enabled
-    if (autoInit) {
+    // Never initialize during server-side rendering. init() creates a global dataLayer and
+    // registers the client in module state; on a server that state belongs to the Node
+    // process and would be shared by every request. Events pushed during SSR stay queued
+    // on this client and are dropped with it.
+    if (autoInit && typeof document !== 'undefined') {
       client.init();
     }
 

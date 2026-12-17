@@ -132,8 +132,10 @@ export function GtmProvider(props: GtmProviderProps): JSX.Element {
     isReady: () => client.isReady(),
     whenReady: () => client.whenReady(),
     onReady: (callback: (loadState: ScriptLoadState[]) => void) => client.onReady(callback),
+    // Reads through to the client as well, so it is true after a manual client.init()
+    // when autoInit is false (it used to stay false forever in that case).
     get initialized() {
-      return state.initialized;
+      return state.initialized || client.isInitialized();
     }
   };
 
@@ -143,7 +145,11 @@ export function GtmProvider(props: GtmProviderProps): JSX.Element {
   }
 
   // Auto-initialize if enabled
-  if (autoInit) {
+  // Never initialize during server-side rendering. init() creates a global dataLayer and
+  // registers the client in module state; on a server that state belongs to the Node
+  // process and would be shared by every request. Events pushed during SSR stay queued
+  // on this client and are dropped with it.
+  if (autoInit && typeof document !== 'undefined') {
     client.init();
     setState('initialized', true);
 

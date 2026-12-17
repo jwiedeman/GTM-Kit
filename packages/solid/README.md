@@ -332,7 +332,7 @@ function MyComponent() {
 ## Requirements
 
 - SolidJS 1.0+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

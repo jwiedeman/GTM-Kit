@@ -147,26 +147,28 @@ function GtmProviderInner({ config, children, onBeforeInit, onAfterInit }: GtmPr
       teardownTimerRef.current = null;
     }
 
-    // Skip if already initialized (StrictMode protection)
-    if (initializedRef.current) {
-      return;
+    // Initialize once. A StrictMode remount, or a re-run caused by new callback identities,
+    // lands here with the client already initialized and must not start GTM again.
+    if (!initializedRef.current) {
+      // Call onBeforeInit hook for consent defaults
+      if (onBeforeInit) {
+        onBeforeInit(client);
+      }
+
+      // Initialize GTM
+      client.init();
+      initializedRef.current = true;
+
+      // Call onAfterInit hook
+      if (onAfterInit) {
+        onAfterInit(client);
+      }
     }
 
-    // Call onBeforeInit hook for consent defaults
-    if (onBeforeInit) {
-      onBeforeInit(client);
-    }
-
-    // Initialize GTM
-    client.init();
-    initializedRef.current = true;
-
-    // Call onAfterInit hook
-    if (onAfterInit) {
-      onAfterInit(client);
-    }
-
-    // Cleanup on unmount - defer to allow StrictMode remount
+    // Cleanup - deferred so that a StrictMode remount (which runs this effect again and
+    // cancels the timer above) does not tear GTM down. This cleanup must be returned on
+    // every run: returning early when already initialized left the last run without one,
+    // so a real unmount never tore down.
     return () => {
       teardownTimerRef.current = setTimeout(() => {
         teardownTimerRef.current = null;
@@ -179,16 +181,6 @@ function GtmProviderInner({ config, children, onBeforeInit, onAfterInit }: GtmPr
       }, 100);
     };
   }, [client, onBeforeInit, onAfterInit]);
-
-  // Clear deferred teardown timer on final unmount to prevent leaked timers
-  useEffect(() => {
-    return () => {
-      if (teardownTimerRef.current) {
-        clearTimeout(teardownTimerRef.current);
-        teardownTimerRef.current = null;
-      }
-    };
-  }, []);
 
   // Memoize context value
   const contextValue = useMemo<GtmContextValue>(

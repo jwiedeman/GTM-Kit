@@ -10,7 +10,7 @@
 
 **Nuxt 3 module for Google Tag Manager. Auto page tracking. Zero config.**
 
-The Nuxt adapter for GTM Kit - native module with automatic page tracking and SSR support.
+The Nuxt adapter for GTM Kit - a client plugin plus composables, with page-view tracking and SSR support.
 
 ---
 
@@ -55,7 +55,7 @@ push({ event: 'page_view' });
 </script>
 ```
 
-**That's it!** GTM is running with automatic page tracking.
+**That's it!** GTM is running. Add page-view tracking with `useTrackPageViews` (below).
 
 ---
 
@@ -63,7 +63,7 @@ push({ event: 'page_view' });
 
 | Feature                | Description                         |
 | ---------------------- | ----------------------------------- |
-| **Native Nuxt Module** | Built specifically for Nuxt 3       |
+| **Nuxt Plugin**        | A client plugin for Nuxt 3 and 4    |
 | **Auto Page Tracking** | Tracks route changes automatically  |
 | **SSR Support**        | Server-side rendering compatible    |
 | **Composables**        | Uses Vue composables under the hood |
@@ -131,11 +131,22 @@ const { updateConsent } = useGtmConsent();
 
 ---
 
-## Automatic Page Tracking
+## Page Tracking
 
-The Nuxt module automatically tracks page views on route changes. No additional setup required.
+Page views are not tracked until you ask for them. Call `useTrackPageViews` once, in `app.vue`
+or a layout:
 
-If you need custom page tracking:
+```vue
+<script setup>
+import { useTrackPageViews } from '@jwiedeman/gtm-kit-nuxt';
+
+// Sends page_view on first load and on each client-side navigation, with the new page's
+// path and title. Hash-only changes are ignored.
+useTrackPageViews({ route: useRoute() });
+</script>
+```
+
+If you need fully custom page tracking instead:
 
 ```vue
 <script setup>
@@ -304,7 +315,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 - Nuxt 3.0+
 - Vue 3.3+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

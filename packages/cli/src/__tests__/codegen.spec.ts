@@ -1,3 +1,5 @@
+import * as nodeFs from 'fs';
+import * as nodePath from 'path';
 /**
  * @jest-environment node
  */
@@ -319,6 +321,71 @@ describe('formatGeneratedCode', () => {
       expect(all('vanilla', { dataLayerName: 'customLayer' })).toContain(
         "containers: 'GTM-ABC1234',\n  dataLayerName: 'customLayer'"
       );
+    });
+  });
+
+  describe('templates stay in step with the adapters they target', () => {
+    // Where each published package's public exports are declared in this repo.
+    const entryPoints: Record<string, string> = {
+      '@jwiedeman/gtm-kit': 'core/src/index.ts',
+      '@jwiedeman/gtm-kit-react': 'react-modern/src/index.ts',
+      '@jwiedeman/gtm-kit-next': 'next/src/index.ts',
+      '@jwiedeman/gtm-kit-vue': 'vue/src/index.ts',
+      '@jwiedeman/gtm-kit-nuxt': 'nuxt/src/index.ts',
+      '@jwiedeman/gtm-kit-remix': 'remix/src/index.ts',
+      '@jwiedeman/gtm-kit-svelte': 'svelte/src/index.ts',
+      '@jwiedeman/gtm-kit-solid': 'solid/src/index.ts',
+      '@jwiedeman/gtm-kit-astro': 'astro/src/index.ts',
+      '@jwiedeman/gtm-kit-astro/components': 'astro/src/components/index.ts'
+    };
+    const packagesDir = nodePath.resolve(__dirname, '../../..');
+    const frameworks = ['next', 'nuxt', 'react', 'vue', 'remix', 'astro', 'svelte', 'solid', 'vanilla'] as const;
+
+    it.each(frameworks)('%s: every name imported from a gtm-kit package is really exported by it', (framework) => {
+      const code = generateSetupCode({
+        framework,
+        containers: 'GTM-ABC1234',
+        typescript: true,
+        includeConsent: true,
+        dataLayerName: 'customLayer'
+      })
+        .map((file) => file.content)
+        .join('\n');
+
+      const importPattern = /import\s*\{([^}]+)\}\s*from\s*'(@jwiedeman\/gtm-kit[^']*)'/g;
+      let checked = 0;
+      for (const match of code.matchAll(importPattern)) {
+        const [, names, source] = match;
+        const entry = entryPoints[source];
+        expect({ source, known: entry !== undefined }).toEqual({ source, known: true });
+        const entrySource = nodeFs.readFileSync(nodePath.join(packagesDir, entry), 'utf8');
+
+        for (const raw of names.split(',')) {
+          const name = raw.trim().replace(/^type\s+/, '');
+          if (!name) continue;
+          const exported = new RegExp(`export[^;]*\\b${name}\\b`, 's').test(entrySource);
+          expect({ source, name, exported }).toEqual({ source, name, exported: true });
+          checked++;
+        }
+      }
+      // The CDN example imports by URL, so vanilla may legitimately have fewer matches.
+      expect(checked).toBeGreaterThan(0);
+    });
+
+    it('uses the props each new adapter template depends on', () => {
+      const gen = (framework: 'remix' | 'astro' | 'svelte' | 'solid') =>
+        generateSetupCode({ framework, containers: 'GTM-ABC1234', typescript: true, includeConsent: true })
+          .map((file) => file.content)
+          .join('\n');
+
+      expect(gen('remix')).toContain('<GtmProvider config={gtmConfig}>');
+      expect(gen('remix')).toContain('consentDefaults={eeaDefault}');
+      expect(gen('astro')).toContain('consentDefaults: eeaDefault');
+      expect(gen('astro')).toContain("from '@jwiedeman/gtm-kit-astro/components'");
+      expect(gen('svelte')).toContain('setGtmContext(gtm)');
+      expect(gen('svelte')).toContain('client.setConsentDefaults(eeaDefault)');
+      expect(gen('solid')).toContain("containers={'GTM-ABC1234'}");
+      expect(gen('solid')).toContain('client.setConsentDefaults(eeaDefault)');
     });
   });
 });

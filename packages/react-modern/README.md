@@ -176,12 +176,18 @@ if (hasError) {
 Check if GtmProvider exists without throwing. Useful for optional GTM integration.
 
 ```tsx
-const hasProvider = useIsGtmProviderPresent();
+// Hooks cannot be called conditionally, so decide which component to render instead.
+function OptionalTracking() {
+  const hasProvider = useIsGtmProviderPresent();
+  return hasProvider ? <Tracked /> : null;
+}
 
-// Safe to call - won't throw if provider is missing
-if (hasProvider) {
-  const push = useGtmPush();
-  push({ event: 'optional_tracking' });
+function Tracked() {
+  const push = useGtmPush(); // safe: only rendered when a provider exists
+  useEffect(() => {
+    push({ event: 'optional_tracking' });
+  }, [push]);
+  return null;
 }
 ```
 
@@ -308,11 +314,11 @@ updateConsent({ ad_storage: 'granted', ad_user_data: 'granted' });
 </GtmProvider>
 ```
 
-| Prop             | Type                        | Required | Description                                       |
-| ---------------- | --------------------------- | -------- | ------------------------------------------------- |
-| `config`         | `CreateGtmClientOptions`    | Yes      | GTM client configuration (containers, host, etc.) |
-| `onBeforeInit`   | `(client: GtmClient) => void` | No    | Called before GTM initialization — use for consent defaults |
-| `onAfterInit`    | `(client: GtmClient) => void` | No    | Called after GTM initialization                    |
+| Prop           | Type                          | Required | Description                                                 |
+| -------------- | ----------------------------- | -------- | ----------------------------------------------------------- |
+| `config`       | `CreateGtmClientOptions`      | Yes      | GTM client configuration (containers, host, etc.)           |
+| `onBeforeInit` | `(client: GtmClient) => void` | No       | Called before GTM initialization — use for consent defaults |
+| `onAfterInit`  | `(client: GtmClient) => void` | No       | Called after GTM initialization                             |
 
 ---
 
@@ -363,7 +369,7 @@ In React development mode with StrictMode, components mount twice. This causes m
 ## Requirements
 
 - React 16.8+ (hooks support)
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

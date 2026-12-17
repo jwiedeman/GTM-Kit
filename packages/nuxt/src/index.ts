@@ -1,10 +1,12 @@
-export type { NuxtGtmOptions, NuxtGtmContext } from './module';
+export type { NuxtGtmOptions, NuxtGtmContext, TrackPageViewsOptions } from './module';
 export {
   createNuxtGtmPlugin,
   useNuxtGtm,
   useNuxtGtmPush,
   useNuxtGtmConsent,
   useNuxtGtmClient,
+  useNuxtGtmReady,
+  useNuxtIsGtmReady,
   useTrackPageViews
 } from './module';
 
@@ -15,6 +17,7 @@ export {
   useGtmConsent,
   useGtmClient,
   useGtmReady,
+  useIsGtmReady,
   GtmPlugin,
   GTM_INJECTION_KEY
 } from '@jwiedeman/gtm-kit-vue';

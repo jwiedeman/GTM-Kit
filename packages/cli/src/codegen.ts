@@ -48,6 +48,14 @@ export const generateSetupCode = (options: SetupCodeOptions): GeneratedCode[] =>
       return generateReactSetupCode({ containerValue, dataLayerName, includeConsent, ext });
     case 'vue':
       return generateVueSetupCode({ containerValue, dataLayerName, includeConsent, ext });
+    case 'remix':
+      return generateRemixSetupCode({ containerValue, dataLayerName, includeConsent, ext });
+    case 'astro':
+      return generateAstroSetupCode({ containerValue, dataLayerName, includeConsent, ext });
+    case 'svelte':
+      return generateSvelteSetupCode({ containerValue, dataLayerName, includeConsent, ext });
+    case 'solid':
+      return generateSolidSetupCode({ containerValue, dataLayerName, includeConsent, ext });
     case 'vanilla':
     default:
       return generateVanillaSetupCode({ containerValue, dataLayerName, includeConsent, ext });
@@ -60,6 +68,244 @@ interface CodeGenContext {
   includeConsent: boolean;
   ext: string;
 }
+
+/**
+ * Generate Remix setup code.
+ * API used: GtmScripts, GtmProvider ({ config }), useTrackPageViews, useGtmPush.
+ */
+const generateRemixSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
+  const { containerValue, dataLayerName, includeConsent, ext } = ctx;
+  const dataLayerOption = dataLayerName ? `, dataLayerName: '${dataLayerName}'` : '';
+  const dataLayerProp = dataLayerName ? `\n          dataLayerName="${dataLayerName}"` : '';
+  const consentProp = includeConsent ? '\n          consentDefaults={eeaDefault}' : '';
+
+  const rootCode = `// app/root.${ext}x
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from '@remix-run/react';
+import { GtmProvider, GtmScripts, useTrackPageViews } from '@jwiedeman/gtm-kit-remix';
+${includeConsent ? "import { eeaDefault } from '@jwiedeman/gtm-kit';\n" : ''}
+// Defined once, outside the component, so the provider always receives the same object.
+const gtmConfig = { containers: ${containerValue}${dataLayerOption} };
+
+function PageViewTracker() {
+  useTrackPageViews();
+  return null;
+}
+
+export default function App() {
+  return (
+    <html lang="en">
+      <head>
+        <Meta />
+        <Links />
+        {/* Loads GTM while the HTML is parsed.${includeConsent ? ' Consent defaults go here, ahead of GTM.' : ''} */}
+        <GtmScripts
+          containers={gtmConfig.containers}${dataLayerProp}${consentProp}
+        />
+      </head>
+      <body>
+        <GtmProvider config={gtmConfig}>
+          <PageViewTracker />
+          <Outlet />
+        </GtmProvider>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+`;
+
+  const exampleUsage = `// Example: track a button click from any route component
+import { useGtmPush } from '@jwiedeman/gtm-kit-remix';
+
+export function SignupButton() {
+  const push = useGtmPush();
+
+  return <button onClick={() => push({ event: 'button_click', button_name: 'signup_cta' })}>Sign Up</button>;
+}
+`;
+
+  return [
+    {
+      filename: `app/root.${ext}x`,
+      content: rootCode,
+      description: 'Root route with GTM scripts, provider and page tracking'
+    },
+    { filename: `app/components/SignupButton.${ext}x`, content: exampleUsage, description: 'Example event tracking' }
+  ];
+};
+
+/**
+ * Generate Astro setup code.
+ * API used: generateGtmScript, generateNoscriptTags (from the /components entry).
+ */
+const generateAstroSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
+  const { containerValue, dataLayerName, includeConsent } = ctx;
+  const layerName = dataLayerName ?? 'dataLayer';
+  const options = [
+    'containers',
+    ...(dataLayerName ? [`dataLayerName: '${dataLayerName}'`] : []),
+    ...(includeConsent ? ['// Set before GTM loads, in the page itself\n  consentDefaults: eeaDefault'] : [])
+  ].join(',\n  ');
+  const noscriptOptions = ['containers', ...(dataLayerName ? [`dataLayerName: '${dataLayerName}'`] : [])].join(', ');
+
+  const layoutCode = `---
+// src/layouts/Layout.astro
+import { generateGtmScript, generateNoscriptTags } from '@jwiedeman/gtm-kit-astro/components';
+${includeConsent ? "import { eeaDefault } from '@jwiedeman/gtm-kit-astro';\n" : ''}
+const containers = ${containerValue};
+const gtmScript = generateGtmScript({
+  ${options}
+});
+const noscriptTags = generateNoscriptTags({ ${noscriptOptions} });
+---
+
+<html lang="en">
+  <head>
+    <script is:inline set:html={gtmScript} />
+  </head>
+  <body>
+    {
+      noscriptTags.map((tag) => (
+        <noscript>
+          <iframe src={tag.src} {...tag.attributes} />
+        </noscript>
+      ))
+    }
+    <slot />
+  </body>
+</html>
+`;
+
+  const exampleUsage = `<!-- Example: track a button click from any page or component -->
+<button id="signup-btn">Sign Up</button>
+
+<script is:inline>
+  document.getElementById('signup-btn').addEventListener('click', function () {
+    window.${layerName} = window.${layerName} || [];
+    window.${layerName}.push({ event: 'button_click', button_name: 'signup_cta' });
+  });
+</script>
+`;
+
+  return [
+    {
+      filename: 'src/layouts/Layout.astro',
+      content: layoutCode,
+      description: 'Base layout that renders GTM and its noscript fallback'
+    },
+    { filename: 'src/components/SignupButton.astro', content: exampleUsage, description: 'Example event tracking' }
+  ];
+};
+
+/**
+ * Generate SvelteKit / Svelte setup code.
+ * API used: createGtmStore, setGtmContext, getGtmContext.
+ */
+const generateSvelteSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
+  const { containerValue, dataLayerName, includeConsent, ext } = ctx;
+  const lang = ext === 'ts' ? ' lang="ts"' : '';
+  const storeOptions = [
+    `containers: ${containerValue}`,
+    ...(dataLayerName ? [`dataLayerName: '${dataLayerName}'`] : []),
+    ...(includeConsent
+      ? [
+          'onBeforeInit: (client) => {\n      // Consent defaults must be set before GTM loads\n      client.setConsentDefaults(eeaDefault);\n    }'
+        ]
+      : [])
+  ].join(',\n    ');
+
+  const layoutCode = `<!-- src/routes/+layout.svelte -->
+<script${lang}>
+  import { afterNavigate } from '$app/navigation';
+  import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
+${includeConsent ? "  import { eeaDefault } from '@jwiedeman/gtm-kit';\n" : ''}
+  // Safe during server-side rendering: GTM only initializes in the browser.
+  const gtm = createGtmStore({
+    ${storeOptions}
+  });
+  setGtmContext(gtm);
+
+  // Runs in the browser on first load and after every client-side navigation.
+  afterNavigate(() => {
+    $gtm.push({
+      event: 'page_view',
+      page_path: window.location.pathname + window.location.search,
+      page_title: document.title
+    });
+  });
+</script>
+
+<slot />
+`;
+
+  const exampleUsage = `<!-- Example: track a button click from any page or component -->
+<script${lang}>
+  import { getGtmContext } from '@jwiedeman/gtm-kit-svelte';
+
+  const gtm = getGtmContext();
+
+  function handleClick() {
+    $gtm.push({ event: 'button_click', button_name: 'signup_cta' });
+  }
+</script>
+
+<button on:click={handleClick}>Sign Up</button>
+`;
+
+  return [
+    {
+      filename: 'src/routes/+layout.svelte',
+      content: layoutCode,
+      description: 'Root layout that creates the GTM store and tracks page views'
+    },
+    { filename: 'src/lib/SignupButton.svelte', content: exampleUsage, description: 'Example event tracking' }
+  ];
+};
+
+/**
+ * Generate SolidJS setup code.
+ * API used: GtmProvider (client options as props), useGtmPush.
+ */
+const generateSolidSetupCode = (ctx: CodeGenContext): GeneratedCode[] => {
+  const { containerValue, dataLayerName, includeConsent, ext } = ctx;
+  const dataLayerProp = dataLayerName ? `\n      dataLayerName="${dataLayerName}"` : '';
+  const consentProp = includeConsent
+    ? '\n      onBeforeInit={(client) => {\n        // Consent defaults must be set before GTM loads\n        client.setConsentDefaults(eeaDefault);\n      }}'
+    : '';
+
+  const indexCode = `// src/index.${ext}x
+import { render } from 'solid-js/web';
+import { GtmProvider } from '@jwiedeman/gtm-kit-solid';
+${includeConsent ? "import { eeaDefault } from '@jwiedeman/gtm-kit';\n" : ''}import App from './App';
+
+render(
+  () => (
+    <GtmProvider
+      containers={${containerValue}}${dataLayerProp}${consentProp}
+    >
+      <App />
+    </GtmProvider>
+  ),
+  document.getElementById('root')${ext === 'ts' ? ' as HTMLElement' : ''}
+);
+`;
+
+  const exampleUsage = `// Example: track a button click from any component
+import { useGtmPush } from '@jwiedeman/gtm-kit-solid';
+
+export function SignupButton() {
+  const push = useGtmPush();
+
+  return <button onClick={() => push({ event: 'button_click', button_name: 'signup_cta' })}>Sign Up</button>;
+}
+`;
+
+  return [
+    { filename: `src/index.${ext}x`, content: indexCode, description: 'App entry wrapped in the GTM provider' },
+    { filename: `src/components/SignupButton.${ext}x`, content: exampleUsage, description: 'Example event tracking' }
+  ];
+};
 
 /**
  * Generate Next.js App Router setup code

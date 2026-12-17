@@ -10,7 +10,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export type Framework = 'next' | 'nuxt' | 'react' | 'vue' | 'vanilla';
+export type Framework = 'next' | 'nuxt' | 'remix' | 'astro' | 'svelte' | 'solid' | 'react' | 'vue' | 'vanilla';
 
 export interface FrameworkInfo {
   /** Detected framework */
@@ -162,6 +162,42 @@ export const detectFramework = (dir: string = process.cwd()): FrameworkInfo => {
       confidence: 90,
       reason: 'Found next.config file'
     };
+  }
+
+  // Frameworks with their own adapter that would otherwise be mistaken for something else.
+  // Order matters: Remix depends on react, and an Astro project often lists react, vue,
+  // svelte or solid-js as integrations, so both are checked before those.
+  const dedicatedAdapters: {
+    dependency: string;
+    framework: Framework;
+    adapter: string;
+    displayName: string;
+  }[] = [
+    { dependency: '@remix-run/react', framework: 'remix', adapter: '@jwiedeman/gtm-kit-remix', displayName: 'Remix' },
+    { dependency: 'astro', framework: 'astro', adapter: '@jwiedeman/gtm-kit-astro', displayName: 'Astro' },
+    {
+      dependency: '@sveltejs/kit',
+      framework: 'svelte',
+      adapter: '@jwiedeman/gtm-kit-svelte',
+      displayName: 'SvelteKit'
+    },
+    { dependency: 'svelte', framework: 'svelte', adapter: '@jwiedeman/gtm-kit-svelte', displayName: 'Svelte' },
+    { dependency: 'solid-js', framework: 'solid', adapter: '@jwiedeman/gtm-kit-solid', displayName: 'SolidJS' }
+  ];
+
+  for (const candidate of dedicatedAdapters) {
+    const version = pkg ? getDependencyVersion(pkg, candidate.dependency) : undefined;
+    if (version) {
+      return {
+        framework: candidate.framework,
+        version: version.replace(/^\^|~/, ''),
+        packageManager,
+        packages: ['@jwiedeman/gtm-kit', candidate.adapter],
+        displayName: candidate.displayName,
+        confidence: 100,
+        reason: `Found "${candidate.dependency}" in dependencies`
+      };
+    }
   }
 
   // Check for Vue (but not Nuxt)

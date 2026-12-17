@@ -1,7 +1,7 @@
 {
   "name": "@jwiedeman/gtm-kit-nuxt",
   "version": "1.0.0",
-  "description": "Nuxt 3 module for GTM Kit - Google Tag Manager integration with auto page tracking and runtime config.",
+  "description": "Nuxt plugin and composables for GTM Kit - Google Tag Manager integration with page-view tracking.",
   "repository": {
     "type": "git",
     "url": "https://github.com/jwiedeman/GTM-Kit.git",
@@ -33,9 +33,14 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [

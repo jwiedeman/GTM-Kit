@@ -302,8 +302,9 @@ For strict CSP configurations, pass a nonce:
 import { headers } from 'next/headers';
 import { GtmHeadScript, GtmNoScript } from '@jwiedeman/gtm-kit-next';
 
-export default function RootLayout({ children }) {
-  const nonce = headers().get('x-nonce') || '';
+// headers() is async from Next.js 15. On Next.js 13 and 14, drop the two `async`/`await`.
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get('x-nonce') || '';
 
   return (
     <html>
@@ -354,7 +355,7 @@ export default function App({ Component, pageProps }) {
 
 - Next.js 13.4+ (App Router)
 - React 18+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

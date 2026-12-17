@@ -86,14 +86,14 @@ export default function ProductPage() {
 
 ## Features
 
-| Feature                | Description                                |
-| ---------------------- | ------------------------------------------ |
-| **Remix Native**       | Built specifically for Remix               |
-| **Auto Page Tracking** | `useTrackPageViews` hook for route changes |
-| **Server Scripts**     | `GtmScripts` component for SSR             |
-| **React Router v6**    | Uses Remix's routing system                |
-| **TypeScript**         | Full type definitions included             |
-| **Consent Mode v2**    | Built-in GDPR compliance                   |
+| Feature                | Description                                                   |
+| ---------------------- | ------------------------------------------------------------- |
+| **Remix Native**       | Built specifically for Remix                                  |
+| **Auto Page Tracking** | `useTrackPageViews` hook for route changes                    |
+| **Server Scripts**     | `GtmScripts` component for SSR                                |
+| **Remix v2 routing**   | Uses `@remix-run/react` (React Router 7 is not supported yet) |
+| **TypeScript**         | Full type definitions included                                |
+| **Consent Mode v2**    | Built-in GDPR compliance                                      |
 
 ---
 
@@ -420,7 +420,7 @@ export default function App() {
 
 - Remix 2.0+
 - React 18+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 
