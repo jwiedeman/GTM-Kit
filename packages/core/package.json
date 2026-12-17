@@ -64,7 +64,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "clean": "rm -rf dist",
     "lint": "eslint --max-warnings=0 \"src/**/*.{ts,tsx}\"",
     "test": "jest --config ./jest.config.cjs --runInBand",
