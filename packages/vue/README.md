@@ -326,7 +326,7 @@ For Nuxt 3 projects, use [`@jwiedeman/gtm-kit-nuxt`](https://www.npmjs.com/packa
 ## Requirements
 
 - Vue 3.3+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

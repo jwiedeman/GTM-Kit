@@ -14,12 +14,10 @@ _(nothing right now)_
 
 ## Todo — Should-fix
 
-- **Svelte README's SvelteKit pattern throws during SSR** — it wraps `setGtmContext` in `if (browser)`, but `getGtmContext()` throws when no context exists, so any component calling `gtmPush()` on the server returns a 500. The "Page Tracking" snippet is also invalid Svelte (`$:` inside an `if`).
-- **`initialized` in the Svelte and Solid context only reflects `autoInit`** — with `autoInit: false` and a later `client.init()` it stays `false`.
-- **CLI README examples do not match the exports** — it imports `detectPackageManager` and `generateCode` (the real name is `generateSetupCode`); `validateGtmId` returns an object, so the README's `if (isValid)` is always truthy.
-- **`react-legacy` `withGtm` creates one client per wrapped component** — the README wraps several components separately. Since 2026-12-16 a teardown no longer disturbs the dataLayer while another client is using it, which removes the data loss, but each instance still injects/guards its own script and state. Should share one client per container set.
-- **Remix `GtmProvider` teardown is dead code** — the first effect's cleanup schedules a 100 ms teardown and the second effect's cleanup clears that timer immediately. Benign today; either make it work or delete it. `GtmScripts` also omits `dataLayerName` and `defaultQueryParams` from the noscript URL.
-- **README/API drift found by review** — next README uses `headers().get('x-nonce')` synchronously (async in Next 15+); react README calls `useGtmPush()` conditionally; next/remix/react READMEs call core a "peer dependency" (it is a regular dependency); remix README lists "React Router v6" but the package only works with `@remix-run/react` (React Router 7 users cannot install it); Nuxt README claims "automatic page tracking" and a "native module" (there is neither) and does not document `useTrackPageViews`; `useNuxtGtmReady`, `useNuxtIsGtmReady`, `useIsGtmReady` and `TrackPageViewsOptions` are defined but not exported; Svelte's description advertises "actions" and Vue's "Vue Router support", neither exists.
+- **Svelte README "Page Tracking" snippet is invalid Svelte** — it puts `$:` inside an `if` block. The SSR half of the old item is fixed: `createGtmStore` no longer initializes on the server, so the layout can create the store and set the context unconditionally (the CLI template does this). The README should show the same pattern as the CLI template (`afterNavigate`).
+- **Remix `GtmScripts` omits `defaultQueryParams`** — per-container `queryParams` work, but there is no way to set parameters for all containers, unlike Next's `GtmHeadScript`.
+- **`initialized` is not reactive after a manual `init()`** in the Svelte store and Solid context: it now reads correctly, but subscribers are not notified when `client.init()` is called by hand with `autoInit: false`.
+
 - **Next `useTrackPageViews` always calls `useSearchParams()`** — even with `includeSearchParams: false`, and the README mounts it without `<Suspense>`, which fails `next build` on static routes in Next 14.1+. The CLI template now adds the boundary; the README and the hook do not.
 - **`pnpm typecheck` cannot run on Windows** — `packages/core/scripts/run-tsd.mjs` spawns `pnpm` without a shell and fails with `ENOENT`. `tsc --noEmit` passes in every package; the tsd step was not run locally on 2026-12-16.
 - **`packages/next`: single bundled entry mixes server and client code** — a 2026-12-16 review predicted that importing the published bundle from a Server Component throws ("Class extends value undefined"), because the entry has no `'use client'` and defines `GtmErrorBoundary` at module top level. **Checked 2026-12-16 and it does not reproduce:** `examples/next-app` built against `packages/next/dist/index.js` instead of the `src` alias compiles and prerenders all 7 pages on Next 14.2.33 with `app/layout.tsx` importing `GtmHeadScript` and `GtmNoScript`. Not checked on Next 15/16. The entry split below is still the right structure; this is no longer urgent.
@@ -31,6 +29,13 @@ _(nothing right now)_
 - **Nuxt CI coverage** — Nuxt is skipped in CI due to `oxc-parser` native binding. Revisit with newer Nuxt versions; currently gated via `CI=true` in `e2e/playwright.config.ts:12` and `--filter '!@gtm-kit/example-nuxt-app'` in `.github/workflows/*.yml`.
 
 ## Done
+
+- **2026-12-17** — Round 4 (polish):
+  - **react-legacy:** components wrapped with the same configuration share one client, reference-counted by mounted components, instead of one client each. GTM starts with the first mount and is torn down with the last.
+  - **remix:** `GtmProvider` now tears GTM down after a real unmount. The effect returned no cleanup when it ran with the client already initialized, and a second effect cancelled the deferred teardown. A test fails on the old code.
+  - **nuxt:** `useNuxtGtmReady`, `useNuxtIsGtmReady`, `useIsGtmReady` and the `TrackPageViewsOptions` type are exported.
+  - **svelte / solid:** `initialized` reads through to the client, so it is true after a manual `client.init()` with `autoInit: false`.
+  - **READMEs and descriptions:** Next nonce example uses async `headers()`; React example no longer calls a hook conditionally; core is described as a dependency, not a peer dependency, in nine READMEs; Remix no longer claims React Router v6; Nuxt no longer claims a native module or automatic page tracking and documents `useTrackPageViews`; CLI programmatic example uses the real exports and the framework table lists all nine; package descriptions no longer advertise Svelte "actions", "Vue Router support" or a Nuxt "module".
 
 - **2026-12-17** — Round 3:
   - **Types:** every package declared one `types` file for both `import` and `require`, so CommonJS consumers on `node16`/`nodenext` got ESM-flavoured declarations. Now declared per condition, with `typesVersions` for the `inspector` and `components` subpaths. All 11 packed tarballs pass `@arethetypeswrong/cli` with no problems. (This closes the `exports["."].types` item.)

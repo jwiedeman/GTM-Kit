@@ -1,7 +1,7 @@
 {
   "name": "@jwiedeman/gtm-kit-vue",
   "version": "1.0.0",
-  "description": "Vue 3 composables and plugin for GTM Kit - Google Tag Manager integration with Vue Router support.",
+  "description": "Vue 3 composables and plugin for GTM Kit - Google Tag Manager integration for Vue 3 apps.",
   "repository": {
     "type": "git",
     "url": "https://github.com/jwiedeman/GTM-Kit.git",

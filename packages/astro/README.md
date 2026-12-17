@@ -504,7 +504,7 @@ The `<GtmHead />` component generates static script tags that work identically i
 ## Requirements
 
 - Astro 3.0+, 4.0+, or 5.0+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

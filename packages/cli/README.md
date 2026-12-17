@@ -79,13 +79,20 @@ Generates setup code without installing packages.
 
 ## Supported Frameworks
 
-| Framework | Detection               | Priority |
-| --------- | ----------------------- | -------- |
-| Nuxt 3    | `nuxt.config.ts/js`     | Highest  |
-| Next.js   | `next.config.ts/js/mjs` | High     |
-| Vue 3     | `vue` in dependencies   | Medium   |
-| React     | `react` in dependencies | Low      |
-| Vanilla   | Default fallback        | Lowest   |
+| Framework          | Detection                                   | Priority |
+| ------------------ | ------------------------------------------- | -------- |
+| Nuxt               | `nuxt` dependency or `nuxt.config.ts/js`    | Highest  |
+| Next.js            | `next` dependency or `next.config.*`        | High     |
+| Remix              | `@remix-run/react` in dependencies          | High     |
+| Astro              | `astro` in dependencies                     | High     |
+| SvelteKit / Svelte | `@sveltejs/kit` or `svelte` in dependencies | Medium   |
+| SolidJS            | `solid-js` in dependencies                  | Medium   |
+| Vue 3              | `vue` in dependencies                       | Medium   |
+| React              | `react` in dependencies                     | Low      |
+| Vanilla            | Default fallback                            | Lowest   |
+
+React 16 and 17 projects are pointed at `@jwiedeman/gtm-kit-react-legacy`; React 18+ at
+`@jwiedeman/gtm-kit-react`.
 
 The CLI uses priority order because some projects have multiple frameworks (e.g., Next.js includes React).
 
@@ -223,27 +230,29 @@ If automatic installation fails:
 ## Programmatic Usage
 
 ```ts
-import { detectFramework, detectPackageManager, validateGtmId, generateCode } from '@jwiedeman/gtm-kit-cli';
+import { detectFramework, validateGtmId, generateSetupCode } from '@jwiedeman/gtm-kit-cli';
 
-// Detect framework
-const framework = await detectFramework('./my-project');
-console.log(framework); // { name: 'react', confidence: 90 }
+// Detect the framework and package manager (synchronous)
+const info = detectFramework('./my-project');
+console.log(info.framework, info.packageManager, info.packages);
+// 'remix' 'pnpm' ['@jwiedeman/gtm-kit', '@jwiedeman/gtm-kit-remix']
 
-// Detect package manager
-const pm = await detectPackageManager('./my-project');
-console.log(pm); // 'pnpm'
+// Validate a container ID. Returns an object, not a boolean.
+const result = validateGtmId('GTM-XXXXXX');
+if (!result.valid) {
+  console.error(result.error, result.suggestion);
+}
 
-// Validate GTM ID
-const isValid = validateGtmId('GTM-XXXXXX');
-console.log(isValid); // true
-
-// Generate code
-const code = generateCode({
-  framework: 'react',
-  gtmId: 'GTM-XXXXXX',
+// Generate setup files for a framework
+const files = generateSetupCode({
+  framework: info.framework,
+  containers: 'GTM-XXXXXX',
   typescript: true,
-  consent: true
+  includeConsent: true
 });
+for (const file of files) {
+  console.log(file.filename, file.description);
+}
 ```
 
 ---

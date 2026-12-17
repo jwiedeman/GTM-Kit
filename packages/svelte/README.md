@@ -337,7 +337,7 @@ Full TypeScript support is included:
 ## Requirements
 
 - Svelte 4.0+ or 5.0+
-- `@jwiedeman/gtm-kit` (peer dependency)
+- `@jwiedeman/gtm-kit` (installed automatically as a dependency)
 
 ---
 

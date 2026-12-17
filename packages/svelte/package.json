@@ -1,7 +1,7 @@
 {
   "name": "@jwiedeman/gtm-kit-svelte",
   "version": "1.0.0",
-  "description": "Svelte stores and actions for GTM Kit - Google Tag Manager integration with SvelteKit SSR support.",
+  "description": "Svelte stores for GTM Kit - Google Tag Manager integration with SvelteKit SSR support.",
   "repository": {
     "type": "git",
     "url": "https://github.com/jwiedeman/GTM-Kit.git",
