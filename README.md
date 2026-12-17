@@ -40,6 +40,10 @@ Works with React, Vue, Next.js, Nuxt, Svelte, SolidJS, Remix, Astro, or vanilla 
 
 ---
 
+> **Using Consent Mode on a version before 1.6.1?** Upgrade. Consent signals did not reach
+> Google Tag Manager in 1.2.2 and earlier, nor with the `waitForUpdate` or `region` options
+> in 1.6.0 and earlier. [Read the advisory](https://jwiedeman.github.io/GTM-Kit/releases/consent-mode-advisory).
+
 ## Start Here
 
 Not sure which package you need? Run `npx @jwiedeman/gtm-kit-cli init` in your project: it
@@ -75,6 +79,7 @@ Every adapter installs the core package for you.
 | Move from another library               | [Migration guides](docs/how-to/migrations/README.md)                                                            |
 | Figure out why something is not firing  | [Debugging](docs/how-to/debugging.md), [troubleshooting](docs/how-to/troubleshooting.md), [gotchas](GOTCHAS.md) |
 | Look up an error message                | [Error reference](docs/ERROR_REFERENCE.md)                                                                      |
+| Browse all of this as a website         | [jwiedeman.github.io/GTM-Kit](https://jwiedeman.github.io/GTM-Kit/)                                             |
 | See every function and option           | [API reference](docs/API_REFERENCE.md)                                                                          |
 
 On this page: [Features](#features-at-a-glance) · [Installation](#installation) · [Quick start](#quick-start-5-minutes) · [Consent Mode](#consent-mode-v2-gdpr) · [Ecommerce](#ecommerce-events-ga4) · [Inspector](#datalayer-inspector) · [Troubleshooting](#troubleshooting) · [Support matrix](#framework-support-matrix)
