@@ -167,8 +167,7 @@ describe('Component Helpers', () => {
       expect(Array.from(layer[0] as ArrayLike<unknown>)).toEqual([
         'consent',
         'default',
-        { ad_storage: 'denied', analytics_storage: 'denied' },
-        { wait_for_update: 500 }
+        { ad_storage: 'denied', analytics_storage: 'denied', wait_for_update: 500 }
       ]);
       expect(layer[1]).toMatchObject({ event: 'gtm.js' });
     });

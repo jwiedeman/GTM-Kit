@@ -154,7 +154,7 @@ describe('createGtmClient', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     expect(isCommand(dataLayer[1])).toBe(true);
-    expect(dataLayer[1]).toEqual(['consent', 'default', { ad_storage: 'denied' }, { region: ['EEA'] }]);
+    expect(dataLayer[1]).toEqual(['consent', 'default', { ad_storage: 'denied', region: ['EEA'] }]);
   });
 
   it('delivers queued consent defaults before other pre-init events', () => {
@@ -199,8 +199,7 @@ describe('createGtmClient', () => {
     expect(dataLayer[1]).toEqual([
       'consent',
       'default',
-      { ad_storage: 'denied' },
-      { region: ['EEA'], wait_for_update: 2000 }
+      { ad_storage: 'denied', region: ['EEA'], wait_for_update: 2000 }
     ]);
     expect(dataLayer[2]).toEqual(['consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted' }]);
     expect(dataLayer[3]).toMatchObject({ event: 'pre-init-event' });

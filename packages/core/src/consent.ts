@@ -68,9 +68,17 @@ export interface ConsentCommandInput {
   options?: ConsentRegionOptions;
 }
 
-export type ConsentCommandValue =
-  | [typeof CONSENT_COMMAND, ConsentCommand, ConsentState]
-  | [typeof CONSENT_COMMAND, ConsentCommand, ConsentState, Record<string, unknown>];
+/**
+ * A consent command always has exactly three parts: `'consent'`, the command, and ONE
+ * object holding both the consent states and any options (`region`, `wait_for_update`).
+ *
+ * This mirrors `gtag('consent', 'default', { ad_storage: 'denied', wait_for_update: 500 })`.
+ * gtm.js discards a consent command that carries a fourth argument, so options must never
+ * be passed separately.
+ */
+export type ConsentCommandParameters = ConsentState & { region?: string[]; wait_for_update?: number };
+
+export type ConsentCommandValue = [typeof CONSENT_COMMAND, ConsentCommand, ConsentCommandParameters];
 
 const isConsentKey = (value: string): value is ConsentKey => (CONSENT_KEYS as readonly string[]).includes(value);
 
@@ -176,8 +184,11 @@ export const buildConsentCommand = ({ command, state, options }: ConsentCommandI
   const normalizedState = normalizeConsentState(state);
   const normalizedOptions = normalizeOptions(options);
 
+  // Options go INSIDE the parameters object, next to the consent states. Passing them as a
+  // fourth argument makes gtm.js ignore the whole command (verified against real gtm.js by
+  // the conformance suite), which silently left sites with no consent defaults at all.
   if (normalizedOptions) {
-    return [CONSENT_COMMAND, command, normalizedState, normalizedOptions];
+    return [CONSENT_COMMAND, command, Object.freeze({ ...normalizedState, ...normalizedOptions })];
   }
 
   return [CONSENT_COMMAND, command, normalizedState];
@@ -270,8 +281,8 @@ export const createConsentDefaultsScript = (
     );
   }
 
-  const [, , ...payload] = buildConsentCommand({ command: CONSENT_DEFAULT, state, options });
-  const json = JSON.stringify(payload)
+  const [, , parameters] = buildConsentCommand({ command: CONSENT_DEFAULT, state, options });
+  const json = JSON.stringify([parameters])
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');

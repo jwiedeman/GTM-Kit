@@ -63,15 +63,14 @@ describe('consent helpers', () => {
     ).toEqual([
       'consent',
       'default',
-      { ad_storage: 'denied', analytics_storage: 'denied' },
-      { region: ['US-CA', 'EEA'], wait_for_update: 5000 }
+      { ad_storage: 'denied', analytics_storage: 'denied', region: ['US-CA', 'EEA'], wait_for_update: 5000 }
     ]);
   });
 
   it('creates typed consent helpers for defaults and updates', () => {
     expect(
       createConsentDefaultsCommand({ analytics_storage: 'denied' }, { region: ['EEA'], waitForUpdate: 1000 })
-    ).toEqual(['consent', 'default', { analytics_storage: 'denied' }, { region: ['EEA'], wait_for_update: 1000 }]);
+    ).toEqual(['consent', 'default', { analytics_storage: 'denied', region: ['EEA'], wait_for_update: 1000 }]);
 
     expect(createConsentUpdateCommand({ ad_personalization: 'granted' })).toEqual([
       'consent',
