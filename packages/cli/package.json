@@ -60,6 +60,6 @@
   "dependencies": {},
   "devDependencies": {
     "@types/node": "^20.11.30",
-    "tslib": "^2.6.2"
+    "tslib": "^2.9.1"
   }
 }

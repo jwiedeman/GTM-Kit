@@ -68,6 +68,6 @@
     "@testing-library/svelte": "^5.4.2",
     "svelte": "^4.2.18",
     "svelte-jester": "^5.0.0",
-    "tslib": "^2.6.2"
+    "tslib": "^2.9.1"
   }
 }
