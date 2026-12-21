@@ -31,7 +31,7 @@ jobs:
       # the harness, so no tag in that container can send anything.
       GTM_CONFORMANCE_CONTAINER: ${{ vars.GTM_CONFORMANCE_CONTAINER }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
