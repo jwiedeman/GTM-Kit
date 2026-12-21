@@ -68,6 +68,6 @@
     "esbuild-plugin-solid": "^0.6.0",
     "solid-js": "^1.8.17",
     "solid-testing-library": "^0.5.1",
-    "tslib": "^2.6.2"
+    "tslib": "^2.9.1"
   }
 }
