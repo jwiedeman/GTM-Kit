@@ -51,7 +51,7 @@ test.describe('Nuxt 3 App example', () => {
     expect(startEvent).toBeDefined();
   });
 
-  test('applies consent defaults for GDPR compliance', async ({ page }) => {
+  test('applies consent defaults before GTM loads', async ({ page }) => {
     await page.goto(server.url, { waitUntil: 'networkidle' });
 
     // Wait for consent to be set

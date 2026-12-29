@@ -4,7 +4,7 @@ import type { ConsentState } from '../consent';
  * Pre-configured consent state presets for common scenarios.
  *
  * These presets cover the most common consent patterns:
- * - `eeaDefault`: All denied (GDPR compliant default)
+ * - `eeaDefault`: All denied (the usual default for visitors who must opt in)
  * - `allGranted`: All granted (user accepts everything)
  * - `analyticsOnly`: Mixed state (analytics only, no ads)
  *
@@ -28,7 +28,7 @@ import type { ConsentState } from '../consent';
  */
 export const consentPresets = {
   /**
-   * All categories denied - GDPR/EEA compliant default.
+   * All categories denied. The usual default for visitors who must opt in (EEA, UK); not itself a compliance guarantee.
    *
    * Use as the initial state for regions requiring explicit opt-in consent.
    * Tags will be blocked until the user grants specific permissions.
@@ -95,7 +95,7 @@ export const getConsentPreset = (name: ConsentPresetName): ConsentState => ({
 
 /**
  * Convenience export for the EEA default consent state.
- * All categories denied - GDPR/EEA compliant default.
+ * All categories denied. The usual default for visitors who must opt in (EEA, UK); not itself a compliance guarantee.
  */
 export const eeaDefault = consentPresets.eeaDefault;
 

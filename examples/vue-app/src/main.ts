@@ -26,7 +26,7 @@ const gtmOptions: GtmPluginOptions = {
   containers: 'GTM-VUEAPP',
   dataLayerName: 'vueAppDataLayer',
   onBeforeInit: (client) => {
-    // Set GDPR-compliant consent defaults for EU users
+    // Deny everything by default for EEA visitors
     client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }
 };

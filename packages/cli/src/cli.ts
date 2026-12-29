@@ -321,7 +321,7 @@ const runInit = async (quickId: string | undefined, options: Options) => {
   // Step 3: Options
   print.step(3, 'Configuration');
 
-  const useConsent = options.consent ?? (await confirm('\n  Include Consent Mode v2 setup (GDPR)?', true));
+  const useConsent = options.consent ?? (await confirm('\n  Include Consent Mode v2 setup (denied by default)?', true));
   const useTypescript = options.typescript ?? (await confirm('  Use TypeScript?', true));
 
   // Step 4: Install packages
