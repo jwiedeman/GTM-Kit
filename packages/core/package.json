@@ -73,7 +73,7 @@
   "dependencies": {},
   "devDependencies": {
     "tsd": "^0.31.1",
-    "tslib": "^2.6.2"
+    "tslib": "^2.9.1"
   },
   "tsd": {
     "directory": "src"
