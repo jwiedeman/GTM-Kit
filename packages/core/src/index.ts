@@ -41,6 +41,7 @@ export {
   toCommandArray
 } from './consent';
 export { consentPresets, getConsentPreset, eeaDefault, allGranted, analyticsOnly } from './consent/presets';
+export { EEA_REGION_CODES, UK_CH_REGION_CODES, EEA_UK_CH_REGION_CODES } from './consent/region-codes';
 export { createGtmClient } from './client';
 export { createDebugLogger } from './logger';
 export type { Logger, PartialLogger } from './types';

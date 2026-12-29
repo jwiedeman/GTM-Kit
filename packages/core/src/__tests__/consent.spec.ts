@@ -7,8 +7,12 @@ import {
   getConsentPreset,
   eeaDefault,
   allGranted,
-  analyticsOnly
+  analyticsOnly,
+  EEA_REGION_CODES,
+  UK_CH_REGION_CODES,
+  EEA_UK_CH_REGION_CODES
 } from '../../src';
+import { __resetRegionWarnings } from '../consent';
 
 describe('consent helpers', () => {
   it('normalizes and freezes consent state', () => {
@@ -58,19 +62,19 @@ describe('consent helpers', () => {
       buildConsentCommand({
         command: 'default',
         state: { ad_storage: 'denied', analytics_storage: 'denied' },
-        options: { region: ['US-CA', 'EEA'], waitForUpdate: 5000 }
+        options: { region: ['US-CA', 'ES'], waitForUpdate: 5000 }
       })
     ).toEqual([
       'consent',
       'default',
-      { ad_storage: 'denied', analytics_storage: 'denied', region: ['US-CA', 'EEA'], wait_for_update: 5000 }
+      { ad_storage: 'denied', analytics_storage: 'denied', region: ['US-CA', 'ES'], wait_for_update: 5000 }
     ]);
   });
 
   it('creates typed consent helpers for defaults and updates', () => {
     expect(
-      createConsentDefaultsCommand({ analytics_storage: 'denied' }, { region: ['EEA'], waitForUpdate: 1000 })
-    ).toEqual(['consent', 'default', { analytics_storage: 'denied', region: ['EEA'], wait_for_update: 1000 }]);
+      createConsentDefaultsCommand({ analytics_storage: 'denied' }, { region: ['DE', 'FR'], waitForUpdate: 1000 })
+    ).toEqual(['consent', 'default', { analytics_storage: 'denied', region: ['DE', 'FR'], wait_for_update: 1000 }]);
 
     expect(createConsentUpdateCommand({ ad_personalization: 'granted' })).toEqual([
       'consent',
@@ -121,5 +125,44 @@ describe('consent helpers', () => {
     expect(allGranted.analytics_storage).toBe('granted');
     expect(analyticsOnly.analytics_storage).toBe('granted');
     expect(analyticsOnly.ad_storage).toBe('denied');
+  });
+});
+
+describe('consent region validation', () => {
+  let warn: jest.SpyInstance;
+  beforeEach(() => {
+    __resetRegionWarnings();
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => warn.mockRestore());
+
+  it('warns (without throwing) that "EEA" is not a valid region and points at EEA_REGION_CODES', () => {
+    const cmd = createConsentDefaultsCommand({ ad_storage: 'denied' }, { region: ['EEA'] });
+    expect((cmd as unknown as unknown[])[2]).toEqual({ ad_storage: 'denied', region: ['EEA'] });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatch(/"EEA" is not an ISO 3166 country.*EEA_REGION_CODES/);
+  });
+
+  it('warns once per distinct bad code', () => {
+    createConsentDefaultsCommand({ ad_storage: 'denied' }, { region: ['EEA'] });
+    createConsentDefaultsCommand({ ad_storage: 'denied' }, { region: ['EEA', 'UK'] });
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[1][0]).toMatch(/"GB"/);
+  });
+
+  it('does not warn for country and subdivision codes or the exported lists', () => {
+    createConsentDefaultsCommand({ ad_storage: 'denied' }, { region: ['ES', 'US-CA', ...EEA_UK_CH_REGION_CODES] });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('exports 30 EEA codes plus GB and CH, all ISO alpha-2 shaped and unique', () => {
+    expect(EEA_REGION_CODES).toHaveLength(30);
+    expect(new Set(EEA_REGION_CODES).size).toBe(30);
+    expect(EEA_REGION_CODES).toEqual(expect.arrayContaining(['DE', 'GR', 'IS', 'LI', 'NO']));
+    expect(EEA_REGION_CODES).not.toContain('GB');
+    expect(EEA_REGION_CODES).not.toContain('CH');
+    expect([...UK_CH_REGION_CODES]).toEqual(['GB', 'CH']);
+    expect(EEA_UK_CH_REGION_CODES).toHaveLength(32);
+    for (const c of EEA_UK_CH_REGION_CODES) expect(c).toMatch(/^[A-Z]{2}$/);
   });
 });

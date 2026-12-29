@@ -1,4 +1,5 @@
 import type { DataLayerValue } from './types';
+import { describeRegionProblem } from './consent/regions';
 
 const CONSENT_COMMAND = 'consent' as const;
 const CONSENT_DEFAULT = 'default' as const;
@@ -51,7 +52,7 @@ export type ConsentState = Partial<Record<ConsentKey, ConsentDecision>>;
 
 export interface ConsentRegionOptions {
   /**
-   * ISO 3166-2 region codes (e.g., `US-CA`, `EEA`) that the consent command applies to.
+   * ISO 3166-1 country codes (`ES`) or ISO 3166-2 subdivision codes (`US-CA`) that the consent command applies to.
    */
   region?: readonly string[];
   /**
@@ -84,12 +85,32 @@ const isConsentKey = (value: string): value is ConsentKey => (CONSENT_KEYS as re
 
 const isConsentDecision = (value: unknown): value is ConsentDecision => value === 'granted' || value === 'denied';
 
+const warnedRegions = new Set<string>();
+
+/**
+ * Once-per-code dev-time warning for region strings Google will not match (e.g. "EEA").
+ * Deliberately a warning, not a throw: older docs recommended `region: ['EEA']`, and a throw
+ * would break existing apps on a minor release. Planned to become an error in the next major.
+ */
+const warnOnSuspiciousRegions = (regions: readonly string[]) => {
+  for (const region of regions) {
+    const problem = describeRegionProblem(region);
+    if (problem && !warnedRegions.has(region)) {
+      warnedRegions.add(region);
+      console.warn(`[gtm-kit] Invalid consent region: ${problem}`);
+    }
+  }
+};
+
+/** @internal test helper */
+export const __resetRegionWarnings = () => warnedRegions.clear();
+
 const assertValidRegions = (regions: readonly string[]) => {
   if (!Array.isArray(regions)) {
     throw new Error(
       'Consent region list must be an array of ISO 3166-2 region codes. ' +
         `Received: ${typeof regions}. ` +
-        'Example: { region: ["US-CA", "EEA"] }'
+        'Example: { region: ["US-CA", "ES"] } or { region: [...EEA_REGION_CODES] }'
     );
   }
 
@@ -98,10 +119,12 @@ const assertValidRegions = (regions: readonly string[]) => {
       throw new Error(
         'Consent region codes must be non-empty ISO 3166-2 strings. ' +
           `Received: ${region === null ? 'null' : typeof region}. ` +
-          'Example: "US-CA", "EEA", "US"'
+          'Example: "US-CA", "ES", "US"'
       );
     }
   }
+
+  warnOnSuspiciousRegions(regions);
 };
 
 const assertValidWaitForUpdate = (waitForUpdate: number) => {

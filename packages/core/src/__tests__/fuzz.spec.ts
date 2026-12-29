@@ -414,7 +414,7 @@ describe('Fuzz Testing - Consent Values', () => {
       ['US'],
       ['DE', 'FR'],
       ['US', 'CA', 'MX'],
-      ['EEA'],
+      ['IS', 'LI', 'NO'],
       ['US-CA', 'US-CO', 'US-CT'],
       Array.from({ length: 50 }, (_, i) => `REG-${i}`)
     ];

@@ -55,7 +55,7 @@ console.log(buildGtmScriptUrl, normalizeContainer);`,
     name: 'Full import (baseline)',
     code: `export * from './packages/core/src/index';`,
     // Full library with all features including retry, partial load detection
-    maxSizeKb: 33
+    maxSizeKb: 34
   }
 ];
 
