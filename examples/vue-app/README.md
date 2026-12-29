@@ -54,7 +54,7 @@ npm install @jwiedeman/gtm-kit @jwiedeman/gtm-kit-vue
 ```typescript
 import { createApp } from 'vue';
 import { GtmPlugin } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 import App from './App.vue';
 
 const app = createApp(App);
@@ -65,7 +65,7 @@ app.use(GtmPlugin, {
   dataLayerName: 'vueAppDataLayer',
   onBeforeInit: (client) => {
     // Set GDPR-compliant consent defaults
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }
 });
 

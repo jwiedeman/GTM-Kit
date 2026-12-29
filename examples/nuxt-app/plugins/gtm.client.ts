@@ -5,7 +5,7 @@
  * The `.client.ts` suffix ensures this only runs on the client side.
  */
 import { GtmPlugin, type GtmPluginOptions } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export default defineNuxtPlugin((nuxtApp) => {
   // Configure GTM options
@@ -15,7 +15,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     dataLayerName: 'nuxtAppDataLayer',
     onBeforeInit: (client) => {
       // Set GDPR-compliant consent defaults for EU users
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   };
 

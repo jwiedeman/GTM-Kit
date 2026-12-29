@@ -136,7 +136,7 @@ const trackTiming = () => {
       <div class="feature-grid">
         <div class="feature-card">
           <h3>Zero Dependencies</h3>
-          <p>Core package is only 3.7KB gzipped with no runtime dependencies.</p>
+          <p>Core package is only about 8.6KB gzipped with no runtime dependencies.</p>
         </div>
         <div class="feature-card">
           <h3>Consent Mode v2</h3>

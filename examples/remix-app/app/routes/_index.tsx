@@ -55,7 +55,7 @@ export default function Index() {
         >
           <FeatureCard
             title="Zero Dependencies"
-            description="Core package is only 3.7KB gzipped with no runtime dependencies."
+            description="Core package is only about 8.6KB gzipped with no runtime dependencies."
           />
           <FeatureCard
             title="Consent Mode v2"

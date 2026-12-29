@@ -49,7 +49,7 @@ useHead({
         </div>
         <div class="feature-card">
           <h3>Consent Mode v2</h3>
-          <p>Built-in GDPR compliance with consent presets.</p>
+          <p>Consent Mode v2 support with consent presets.</p>
         </div>
         <div class="feature-card">
           <h3>TypeScript</h3>

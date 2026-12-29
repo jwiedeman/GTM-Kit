@@ -62,7 +62,7 @@ function Home() {
             }}
           >
             <h3 style={{ color: '#2c3e50', 'margin-bottom': '0.5rem' }}>Zero Dependencies</h3>
-            <p style={{ color: '#6c757d' }}>Core package is only 3.7KB gzipped with no runtime dependencies.</p>
+            <p style={{ color: '#6c757d' }}>Core package is only about 8.6KB gzipped with no runtime dependencies.</p>
           </div>
           <div
             style={{

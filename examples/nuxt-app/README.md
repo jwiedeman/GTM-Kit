@@ -55,7 +55,7 @@ The `.client.ts` suffix ensures this only runs on the client side.
 
 ```typescript
 import { GtmPlugin, type GtmPluginOptions } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const gtmOptions: GtmPluginOptions = {
@@ -63,7 +63,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     dataLayerName: 'nuxtAppDataLayer',
     onBeforeInit: (client) => {
       // Set GDPR-compliant consent defaults
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   };
 
