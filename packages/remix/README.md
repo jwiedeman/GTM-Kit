@@ -93,7 +93,7 @@ export default function ProductPage() {
 | **Server Scripts**     | `GtmScripts` component for SSR                                |
 | **Remix v2 routing**   | Uses `@remix-run/react` (React Router 7 is not supported yet) |
 | **TypeScript**         | Full type definitions included                                |
-| **Consent Mode v2**    | Built-in GDPR compliance                                      |
+| **Consent Mode v2**    | Consent Mode v2 support                                       |
 
 ---
 
@@ -213,12 +213,12 @@ Get a function that resolves when GTM is loaded.
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ```tsx
 // app/root.tsx
 import { GtmProvider, GtmScripts, useGtmConsent } from '@jwiedeman/gtm-kit-remix';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 function CookieBanner() {
   const { updateConsent } = useGtmConsent();
@@ -263,7 +263,7 @@ export default function App() {
         <GtmScripts
           containers="GTM-XXXXXX"
           consentDefaults={consentPresets.eeaDefault}
-          consentDefaultsOptions={{ region: ['EEA'] }}
+          consentDefaultsOptions={{ region: [...EEA_REGION_CODES] }}
         />
       </head>
       <body>
@@ -338,7 +338,7 @@ export default function App() {
 // app/root.tsx
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from '@remix-run/react';
 import { GtmProvider, GtmScripts, useTrackPageViews, useGtmConsent } from '@jwiedeman/gtm-kit-remix';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const GTM_ID = 'GTM-XXXXXX';
 
@@ -399,7 +399,7 @@ export default function App() {
         <GtmProvider
           config={{ containers: GTM_ID }}
           onBeforeInit={(client) => {
-            client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+            client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
           }}
         >
           <PageViewTracker />

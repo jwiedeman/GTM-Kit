@@ -41,8 +41,8 @@ const showDataLayer = () => {
     <section class="about-section">
       <h2>Key Features</h2>
       <ul>
-        <li><strong>Zero Dependencies</strong> - Core is 3.7KB gzipped</li>
-        <li><strong>Consent Mode v2</strong> - Built-in GDPR compliance</li>
+        <li><strong>Zero Dependencies</strong> - Core is about 8.6KB gzipped</li>
+        <li><strong>Consent Mode v2</strong> - Built-in Consent Mode v2 support</li>
         <li><strong>Multi-container</strong> - Support for multiple GTM containers</li>
         <li><strong>SSR-safe</strong> - Works with server-side rendering</li>
         <li><strong>TypeScript</strong> - Full type coverage</li>

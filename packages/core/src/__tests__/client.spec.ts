@@ -145,7 +145,7 @@ describe('createGtmClient', () => {
 
   it('queues consent defaults before init and flushes on initialization', () => {
     const client = createGtmClient({ containers: 'GTM-CONSENT' });
-    client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['EEA'] });
+    client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['DE', 'FR'] });
 
     expect(document.querySelectorAll('script[data-gtm-container-id]')).toHaveLength(0);
     expect((globalThis as Record<string, unknown>).dataLayer).toBeUndefined();
@@ -154,7 +154,7 @@ describe('createGtmClient', () => {
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
     expect(isCommand(dataLayer[1])).toBe(true);
-    expect(dataLayer[1]).toEqual(['consent', 'default', { ad_storage: 'denied', region: ['EEA'] }]);
+    expect(dataLayer[1]).toEqual(['consent', 'default', { ad_storage: 'denied', region: ['DE', 'FR'] }]);
   });
 
   it('delivers queued consent defaults before other pre-init events', () => {
@@ -189,7 +189,7 @@ describe('createGtmClient', () => {
     const client = createGtmClient({ containers: 'GTM-CMP-ORDER' });
 
     client.push({ event: 'pre-init-event' });
-    client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['EEA'], waitForUpdate: 2000 });
+    client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['DE', 'FR'], waitForUpdate: 2000 });
     client.updateConsent({ ad_storage: 'granted', analytics_storage: 'granted' });
 
     client.init();
@@ -199,7 +199,7 @@ describe('createGtmClient', () => {
     expect(dataLayer[1]).toEqual([
       'consent',
       'default',
-      { ad_storage: 'denied', region: ['EEA'], wait_for_update: 2000 }
+      { ad_storage: 'denied', region: ['DE', 'FR'], wait_for_update: 2000 }
     ]);
     expect(dataLayer[2]).toEqual(['consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted' }]);
     expect(dataLayer[3]).toMatchObject({ event: 'pre-init-event' });

@@ -782,7 +782,7 @@ import { createGtmClient${includeConsent ? ', eeaDefault' : ''} } from '@jwiedem
 const gtm = createGtmClient({
   containers: ${containerValue}${dataLayerOption}
 });
-${includeConsent ? '\n// Set consent defaults BEFORE init (for GDPR compliance)\ngtm.setConsentDefaults(eeaDefault);\n' : ''}
+${includeConsent ? '\n// Set consent defaults BEFORE init (all denied until your consent banner updates them)\ngtm.setConsentDefaults(eeaDefault);\n' : ''}
 // Initialize GTM
 gtm.init();
 

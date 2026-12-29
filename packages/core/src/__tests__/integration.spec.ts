@@ -183,7 +183,7 @@ describe('Consent Mode v2 Integration', () => {
   it('applies EEA default consent preset correctly', () => {
     const client = createGtmClient({ containers: 'GTM-EEA-CONSENT' });
 
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['DE', 'FR'] });
     client.init();
 
     const dataLayer = (globalThis as Record<string, unknown>).dataLayer as unknown[];
@@ -198,7 +198,7 @@ describe('Consent Mode v2 Integration', () => {
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
-    expect(consentDefault[2]).toMatchObject({ region: ['EEA'] });
+    expect(consentDefault[2]).toMatchObject({ region: ['DE', 'FR'] });
   });
 
   it('applies all-granted preset correctly', () => {
@@ -246,7 +246,7 @@ describe('Consent Mode v2 Integration', () => {
     client.setConsentDefaults(consentPresets.allGranted);
 
     // EU restriction
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['DE', 'FR'] });
 
     // US - analytics only
     client.setConsentDefaults(consentPresets.analyticsOnly, { region: ['US-CA'] });
@@ -298,7 +298,7 @@ describe('Consent Mode v2 Integration', () => {
 
     client.setConsentDefaults(
       { ad_storage: 'denied', analytics_storage: 'denied' },
-      { region: ['EEA'], waitForUpdate: 2000 }
+      { region: ['DE', 'FR'], waitForUpdate: 2000 }
     );
 
     client.init();
@@ -309,7 +309,7 @@ describe('Consent Mode v2 Integration', () => {
     ) as unknown[];
 
     expect(consentDefault[2]).toMatchObject({
-      region: ['EEA'],
+      region: ['DE', 'FR'],
       wait_for_update: 2000
     });
   });

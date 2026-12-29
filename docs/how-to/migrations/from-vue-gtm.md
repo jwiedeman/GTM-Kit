@@ -133,13 +133,13 @@ function onPurchase() {
 
 ```ts
 // src/main.ts
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 app.use(GtmPlugin, {
   containers: 'GTM-XXXXXXX',
   router,
   onBeforeInit: (client) => {
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     client.setConsentDefaults(consentPresets.allGranted); // rest of world
   }
 });

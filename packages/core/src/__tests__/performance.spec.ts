@@ -60,7 +60,7 @@ describe('Performance Benchmarks', () => {
 
       client.setConsentDefaults(
         { ad_storage: 'denied', analytics_storage: 'denied' },
-        { region: ['EEA'], waitForUpdate: 500 }
+        { region: ['DE', 'FR'], waitForUpdate: 500 }
       );
 
       client.init();
@@ -271,7 +271,7 @@ describe('Performance Benchmarks', () => {
             ad_personalization: 'denied'
           },
           {
-            region: ['US', 'US-CA', 'US-NY', 'EU', 'EEA', 'UK']
+            region: ['US', 'US-CA', 'US-NY', 'GB', 'ES', 'FR']
           }
         );
       }

@@ -1,7 +1,7 @@
 {
   "name": "@jwiedeman/gtm-kit",
   "version": "1.0.0",
-  "description": "Framework-agnostic Google Tag Manager client - the core of GTM Kit. Zero dependencies, 3.7KB gzipped.",
+  "description": "Framework-agnostic Google Tag Manager client - the core of GTM Kit. Zero dependencies, about 8.6KB gzipped.",
   "repository": {
     "type": "git",
     "url": "https://github.com/jwiedeman/GTM-Kit.git",

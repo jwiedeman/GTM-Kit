@@ -219,7 +219,7 @@ createGtmClient({ containers: 'GTM-ABC123', dataLayerName: '$layer' });
 ```
 Consent region list must be an array of ISO 3166-2 region codes.
 Received: [type].
-Example: { region: ["US-CA", "EEA"] }
+Example: { region: ["US-CA", "ES"] } or { region: [...EEA_REGION_CODES] }
 ```
 
 **Trigger:** Providing a non-array value for the `region` option.
@@ -233,7 +233,7 @@ client.setConsentDefaults({ analytics_storage: 'denied' }, { region: { code: 'US
 
 // ✅ Correct
 client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA'] });
-client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', 'EEA', 'GB'] });
+client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', 'GB', ...EEA_REGION_CODES] });
 ```
 
 ---
@@ -245,7 +245,7 @@ client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', '
 ```
 Consent region codes must be non-empty ISO 3166-2 strings.
 Received: [type].
-Example: "US-CA", "EEA", "US"
+Example: "US-CA", "ES", "US"
 ```
 
 **Trigger:** Including invalid values in the region array.
@@ -259,14 +259,14 @@ client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', 1
 client.setConsentDefaults({ analytics_storage: 'denied' }, { region: [''] });
 
 // ✅ Correct
-client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', 'EEA'] });
+client.setConsentDefaults({ analytics_storage: 'denied' }, { region: ['US-CA', 'ES'] });
 ```
 
 **Valid Region Code Examples:**
 
 - Country codes: `US`, `CA`, `GB`, `DE`, `FR`
 - Subdivision codes: `US-CA`, `US-NY`, `CA-ON`
-- Regional groupings: `EEA` (European Economic Area)
+- Not valid: group names such as `EEA` or `EU` (and `UK`; use `GB`). These are not rejected, but log a console warning and will not match any visitor in Google consent mode. Use the exported `EEA_REGION_CODES`, `UK_CH_REGION_CODES` and `EEA_UK_CH_REGION_CODES` lists.
 
 ---
 
@@ -742,11 +742,11 @@ useTrackPageViews({ route: useRoute(), client });
 
 ```javascript
 // ❌ Wrong
-import { push } from '@jwiedeman/gtm-kit-astro/client';
+import { push } from '@jwiedeman/gtm-kit-astro';
 push({ event: 'page_view' }); // Warning: GTM not ready
 
 // ✅ Correct
-import { initGtm, push } from '@jwiedeman/gtm-kit-astro/client';
+import { initGtm, push } from '@jwiedeman/gtm-kit-astro';
 
 initGtm({ containers: 'GTM-ABC123' });
 push({ event: 'page_view' }); // Works!
@@ -777,13 +777,13 @@ fired tags with implied consent.
 ```typescript
 // ❌ Wrong order
 const client = createGtmClient({ containers: 'GTM-ABC123' });
-await client.init();
+client.init();
 client.setConsentDefaults({ analytics_storage: 'denied' }); // Warning: Too late!
 
 // ✅ Correct order
 const client = createGtmClient({ containers: 'GTM-ABC123' });
 client.setConsentDefaults({ analytics_storage: 'denied' });
-await client.init();
+client.init();
 ```
 
 ---
@@ -1177,4 +1177,4 @@ function App() {
 
 ---
 
-_Generated for GTM-Kit v1.1.6_
+_Last reviewed against GTM-Kit v1.7.0_

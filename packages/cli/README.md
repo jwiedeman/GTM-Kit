@@ -168,13 +168,13 @@ Preview what would happen without making changes.
 npx @jwiedeman/gtm-kit-cli init --dry-run
 ```
 
-### `--typescript` / `--no-typescript`
+### `--typescript` / `--javascript`
 
 Force TypeScript or JavaScript output.
 
 ```bash
 npx @jwiedeman/gtm-kit-cli init --typescript
-npx @jwiedeman/gtm-kit-cli init --no-typescript
+npx @jwiedeman/gtm-kit-cli init --javascript
 ```
 
 ### `--consent`

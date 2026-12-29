@@ -360,9 +360,9 @@ describe('regressions', () => {
   describe('consent options', () => {
     it('never sends a fourth argument: gtm.js discards a consent command that has one', () => {
       const client = createGtmClient({ containers: 'GTM-OPTIONS1' });
-      client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['EEA', 'US-CA'], waitForUpdate: 500 });
+      client.setConsentDefaults({ ad_storage: 'denied' }, { region: ['ES', 'US-CA'], waitForUpdate: 500 });
       client.init();
-      client.updateConsent({ ad_storage: 'granted' }, { region: ['EEA'] });
+      client.updateConsent({ ad_storage: 'granted' }, { region: ['DE', 'FR'] });
 
       const commands = getDataLayer()
         .map((value) => toCommandArray(value))
@@ -373,8 +373,8 @@ describe('regressions', () => {
         expect(command).toHaveLength(3);
       }
       // Options sit beside the consent states, as in gtag('consent', 'default', {...}).
-      expect(commands[0][2]).toEqual({ ad_storage: 'denied', region: ['EEA', 'US-CA'], wait_for_update: 500 });
-      expect(commands[1][2]).toEqual({ ad_storage: 'granted', region: ['EEA'] });
+      expect(commands[0][2]).toEqual({ ad_storage: 'denied', region: ['ES', 'US-CA'], wait_for_update: 500 });
+      expect(commands[1][2]).toEqual({ ad_storage: 'granted', region: ['DE', 'FR'] });
       client.teardown();
     });
   });

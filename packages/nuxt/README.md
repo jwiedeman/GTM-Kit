@@ -68,7 +68,7 @@ push({ event: 'page_view' });
 | **SSR Support**        | Server-side rendering compatible    |
 | **Composables**        | Uses Vue composables under the hood |
 | **TypeScript**         | Full type definitions included      |
-| **Consent Mode v2**    | Built-in GDPR compliance            |
+| **Consent Mode v2**    | Consent Mode v2 support             |
 
 ---
 
@@ -77,7 +77,7 @@ push({ event: 'page_view' });
 ```ts
 // plugins/gtm.client.ts
 import { GtmPlugin } from '@jwiedeman/gtm-kit-nuxt';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.use(GtmPlugin, {
@@ -85,7 +85,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     dataLayerName: 'dataLayer',
     onBeforeInit: (client) => {
       // Set consent defaults for EU
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   });
 });
@@ -174,19 +174,19 @@ watch(
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ```ts
 // plugins/gtm.client.ts
 import { GtmPlugin } from '@jwiedeman/gtm-kit-nuxt';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.use(GtmPlugin, {
     containers: 'GTM-XXXXXX',
     onBeforeInit: (client) => {
       // Deny all by default for EU users
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   });
 });
@@ -196,7 +196,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 <!-- components/CookieBanner.vue -->
 <script setup>
 import { useGtmConsent } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const { updateConsent } = useGtmConsent();
 

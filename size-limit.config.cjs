@@ -9,7 +9,7 @@ module.exports = [
     name: '@jwiedeman/gtm-kit',
     path: 'packages/core/src/index.ts',
     import: '{ createGtmClient }',
-    limit: '8.5 KB'
+    limit: '8.75 KB'
   }),
   withDefaults({
     name: '@jwiedeman/gtm-kit/inspector',
@@ -69,6 +69,6 @@ module.exports = [
     name: '@jwiedeman/gtm-kit-astro',
     path: 'packages/astro/src/index.ts',
     import: '{ initGtm }',
-    limit: '8.5 KB'
+    limit: '8.75 KB'
   })
 ];

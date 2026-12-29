@@ -81,8 +81,8 @@ pushEvent(gtm, 'page_view', { page_path: '/' });
 
 ## Key Features
 
-- **Zero dependencies** in core (about 8 KB gzipped for a full import, tree-shakeable)
-- **Consent Mode v2** with presets for GDPR compliance
+- **Zero dependencies** in core (about 8.6 KB gzipped for a full import, tree-shakeable)
+- **Consent Mode v2** with presets for denied/granted defaults (signalling only, not legal compliance)
 - **Multi-container** support for complex setups
 - **StrictMode-safe** - no duplicate events in development
 - **SSR-ready** with noscript fallback for SEO

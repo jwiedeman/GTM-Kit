@@ -5,7 +5,7 @@ Consent Mode v2 ensures Google Tag Manager tags respect the choices surfaced by 
 ## Quickstart
 
 ```ts
-import { consentPresets, createGtmClient } from '@jwiedeman/gtm-kit';
+import { consentPresets, createGtmClient, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const gtm = createGtmClient({ containers: ['GTM-XXXXXXX'] });
 
@@ -105,12 +105,35 @@ This is critical for CMPs with preference centers where users update individual 
 When you need to seed consent commands outside the client (for example, serialising defaults during SSR or pushing directly into a shared data layer), use the low-level helpers:
 
 ```ts
-import { consentPresets, createConsentDefaultsCommand, createConsentUpdateCommand } from '@jwiedeman/gtm-kit';
+import {
+  consentPresets,
+  createConsentDefaultsCommand,
+  createConsentUpdateCommand,
+  EEA_REGION_CODES
+} from '@jwiedeman/gtm-kit';
 
-window.dataLayer.push(createConsentDefaultsCommand(consentPresets.eeaDefault, { region: ['EEA'] }));
+window.dataLayer.push(createConsentDefaultsCommand(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] }));
 
 window.dataLayer.push(createConsentUpdateCommand({ analytics_storage: 'granted' }));
 ```
+
+## Region codes
+
+Google's consent `region` parameter takes ISO 3166-1 alpha-2 country codes (`ES`) or ISO 3166-2 subdivision codes (`US-CA`). It does **not** accept group names such as `EEA` or `EU`; Google's own example is `'region': ['ES', 'US-AK']` ([Google docs](https://developers.google.com/tag-platform/security/guides/consent)). GTM Kit exports ready-made lists:
+
+| Export                   | Contents                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `EEA_REGION_CODES`       | 30 EEA states: the EU27 plus Iceland, Liechtenstein, Norway (Greece is `GR`)                             |
+| `UK_CH_REGION_CODES`     | `GB`, `CH`. Not EEA members, but often given the same defaults. Kept separate so you opt in deliberately |
+| `EEA_UK_CH_REGION_CODES` | Both lists combined                                                                                      |
+
+```ts
+import { consentPresets, EEA_UK_CH_REGION_CODES } from '@jwiedeman/gtm-kit';
+
+client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_UK_CH_REGION_CODES] });
+```
+
+The lists are a snapshot (EU27 per european-union.europa.eu, EFTA/EEA states per efta.int); if membership changes, pass your own codes. Region strings that are not country/subdivision shaped (`EEA`, `EU`, `UK`, lowercase) are passed through unchanged but trigger a one-time `console.warn`, because they will not match any visitor.
 
 ## Data layer ordering guarantees
 
@@ -133,7 +156,7 @@ The React adapter exposes a `useGtmConsent` hook that proxies to the core client
 
 ```tsx
 import { GtmProvider, useGtmConsent } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // Example CMP payload - yours may differ
 interface CmpPayload {
@@ -214,7 +237,7 @@ function App({ cmp }: { cmp: Cmp }): JSX.Element {
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Events appear before consent defaults in the data layer     | Ensure defaults run before rendering components that push events. The client will prioritise them when queued, but late events might still execute if they run before you call `setConsentDefaults`. |
 | Updates fire repeatedly with the same payload               | Cache the last consent state and skip redundant `updateConsent` calls. The React hook accepts stable functions, so memoise your handler or compare payloads before updating.                         |
-| Tags ignore CMP choices in specific regions                 | Pass the correct ISO 3166-2 region codes via the `region` option. Invalid codes throw during development so you can catch typos early.                                                               |
+| Tags ignore CMP choices in specific regions                 | Pass the correct ISO 3166-2 region codes via the `region` option. Empty or non-string codes throw; codes that are not ISO-shaped (such as `EEA`) log a console warning.                              |
 | CMP promises resolve slowly causing premature tag execution | Provide a `waitForUpdate` value in milliseconds when calling `setConsentDefaults` to hold tags until explicit consent arrives.                                                                       |
 | Partial updates don't seem to work                          | Ensure you're calling `updateConsent()` after `init()`. Partial updates only affect specified categories; check that your CMP is sending the categories you expect.                                  |
 | Mixed consent state not reflected in GTM                    | Verify you're passing a valid `ConsentState` object. Each key must be exactly `'granted'` or `'denied'` (strings, not booleans).                                                                     |

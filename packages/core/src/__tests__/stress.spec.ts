@@ -791,7 +791,7 @@ describe('Edge Case Combinations', () => {
     // Set consent before init
     client.setConsentDefaults(
       { ad_storage: 'denied', analytics_storage: 'denied' },
-      { region: ['EEA'], waitForUpdate: 500 }
+      { region: ['DE', 'FR'], waitForUpdate: 500 }
     );
 
     // Queue events before init

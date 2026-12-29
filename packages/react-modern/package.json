@@ -1,7 +1,7 @@
 {
   "name": "@jwiedeman/gtm-kit-react",
   "version": "1.0.0",
-  "description": "React hooks and provider for GTM Kit - Google Tag Manager integration. Supports React 16.8+.",
+  "description": "React hooks and provider for GTM Kit - Google Tag Manager integration. Supports React 18 and 19 (use gtm-kit-react-legacy for React 16 and 17).",
   "repository": {
     "type": "git",
     "url": "https://github.com/jwiedeman/GTM-Kit.git",

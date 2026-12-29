@@ -12,7 +12,7 @@ is recorded. Call `setConsentDefaults` immediately after creating your GTM clien
 decision.
 
 ```ts
-import { createGtmClient, consentPresets } from '@jwiedeman/gtm-kit';
+import { createGtmClient, consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const gtm = createGtmClient({ containers: ['GTM-XXXXXXX'] });
 
@@ -35,7 +35,7 @@ extra commands. The provider exposes a consent hook that proxies to the underlyi
 
 ```tsx
 import * as React from 'react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 import { GtmProvider, useGtmConsent } from '@jwiedeman/gtm-kit-react';
 
 function App(): JSX.Element {
@@ -71,7 +71,7 @@ cmp.on('consentChanged', (payload) => {
   const state = normalizeCmpPayload(payload);
 
   gtm.updateConsent(state, {
-    region: ['US-CA', 'EEA'],
+    region: ['US-CA', ...EEA_REGION_CODES],
     waitForUpdate: 500
   });
 });
@@ -136,12 +136,12 @@ without digging through application code.
 
 ## Troubleshooting tips
 
-| Symptom                                        | Resolution                                                                                                                                   |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Commands never reach the data layer            | Ensure `gtm.init()` runs after setting defaults. When using React, place initialization inside the provider rather than per-page components. |
-| Region-scoped updates fail silently            | Double-check that region codes follow ISO 3166-2 formatting. The helper throws if the array includes empty strings or non-strings.           |
-| CMP fires multiple updates with identical data | Deduplicate by caching the last Consent Mode state and performing a shallow equality check before calling `updateConsent`.                   |
-| Tags fire before consent choice                | Increase `waitForUpdate` or delay the CMP event handler until your banner finishes rendering.                                                |
+| Symptom                                        | Resolution                                                                                                                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commands never reach the data layer            | Ensure `gtm.init()` runs after setting defaults. When using React, place initialization inside the provider rather than per-page components.                                                                         |
+| Region-scoped updates fail silently            | Double-check that region codes are ISO 3166-1/3166-2 codes (`DE`, `US-CA`), not group names like `EEA`; use `EEA_REGION_CODES`. The helper throws on empty strings or non-strings and warns on non-ISO-shaped codes. |
+| CMP fires multiple updates with identical data | Deduplicate by caching the last Consent Mode state and performing a shallow equality check before calling `updateConsent`.                                                                                           |
+| Tags fire before consent choice                | Increase `waitForUpdate` or delay the CMP event handler until your banner finishes rendering.                                                                                                                        |
 
 With these patterns in place, teams can roll out Consent Mode v2 confidently across international surfaces while keeping GTM
 behavior predictable and auditable.

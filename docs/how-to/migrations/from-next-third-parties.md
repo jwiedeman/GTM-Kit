@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 import { GtmHeadScript, GtmNoScript } from '@jwiedeman/gtm-kit-next';
 import { AppProviders } from './providers';
 
-const GTM_CONTAINERS = ['GTM-XXXXXXX'] as const;
+const GTM_CONTAINERS = ['GTM-XXXXXXX'];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -130,10 +130,12 @@ Mount `<GtmBridge />` once inside your `<GtmProvider>`.
 `@next/third-parties` has no primitives for this. With GTM Kit, pass an `onBeforeInit` to your provider:
 
 ```tsx
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
+
 <GtmProvider
   config={{ containers: ['GTM-XXXXXXX'] }}
   onBeforeInit={(client) => {
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     client.setConsentDefaults(consentPresets.allGranted);
   }}
 >

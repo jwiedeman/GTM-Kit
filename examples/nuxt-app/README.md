@@ -55,15 +55,15 @@ The `.client.ts` suffix ensures this only runs on the client side.
 
 ```typescript
 import { GtmPlugin, type GtmPluginOptions } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const gtmOptions: GtmPluginOptions = {
     containers: 'GTM-XXXXXX', // Replace with your GTM ID
     dataLayerName: 'nuxtAppDataLayer',
     onBeforeInit: (client) => {
-      // Set GDPR-compliant consent defaults
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      // Deny everything by default for EEA visitors
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   };
 
@@ -216,10 +216,10 @@ import { createNuxtGtmPlugin } from '@jwiedeman/gtm-kit-nuxt';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const client = createNuxtGtmPlugin(nuxtApp.vueApp, {
-    containers: 'GTM-XXXXXX',
-    trackPageViews: true,
-    pageViewEventName: 'page_view'
+    containers: 'GTM-XXXXXX'
   });
+
+  // Page views are tracked separately with the useTrackPageViews() composable
 
   // Optionally expose client globally
   return {

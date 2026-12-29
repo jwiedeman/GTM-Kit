@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@jwiedeman/gtm-kit)
 
-**Framework-agnostic Google Tag Manager client. Zero dependencies. About 8 KB gzipped for everything, less when tree-shaken.**
+**Framework-agnostic Google Tag Manager client. Zero dependencies. About 8.6 KB gzipped for a full import, less when tree-shaken.**
 
 The foundation of GTM Kit - works with any JavaScript project, framework, or build system.
 
@@ -54,7 +54,7 @@ pushEvent(gtm, 'purchase', { value: 49.99, currency: 'USD' });
 | **~8 KB Gzipped**       | Full import; tree-shakeable            |
 | **Auto-Queue**          | See early events; alert if GTM blocked |
 | **SSR-Safe**            | Works with server-side rendering       |
-| **Consent Mode v2**     | Built-in GDPR compliance support       |
+| **Consent Mode v2**     | Consent Mode v2 support                |
 | **Multiple Containers** | Load multiple GTM containers           |
 | **Custom DataLayer**    | Use custom dataLayer names             |
 | **CSP Support**         | Content Security Policy nonce support  |
@@ -108,10 +108,10 @@ pushEcommerce(client, 'purchase', {
 ### Consent Mode v2
 
 ```ts
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // Set defaults BEFORE init (required by Google)
-client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
 client.init();
 
 // Update after user consent

@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { GtmPlugin, type GtmPluginOptions } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 import App from './App.vue';
 import Home from './views/Home.vue';
 import Products from './views/Products.vue';
@@ -26,8 +26,8 @@ const gtmOptions: GtmPluginOptions = {
   containers: 'GTM-VUEAPP',
   dataLayerName: 'vueAppDataLayer',
   onBeforeInit: (client) => {
-    // Set GDPR-compliant consent defaults for EU users
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    // Deny everything by default for EEA visitors
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }
 };
 
