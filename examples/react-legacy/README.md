@@ -8,7 +8,7 @@ GTM client lifecycle scoped to a class component while exposing push helpers and
 - Install root dependencies: `pnpm install`
 - Build the GTM kit packages used by the example:
   ```sh
-  pnpm build --filter @jwiedeman/gtm-kit --filter @jwiedeman/gtm-kit-react-legacy
+  pnpm --filter @jwiedeman/gtm-kit --filter @jwiedeman/gtm-kit-react-legacy build
   ```
 
 ## Running locally
