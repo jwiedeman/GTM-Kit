@@ -265,18 +265,16 @@ export default function Document() {
 
 ```astro
 ---
-import { GtmHead } from '@jwiedeman/gtm-kit-astro';
+import { generateGtmScript } from '@jwiedeman/gtm-kit-astro/components';
 
 // Generate nonce (in middleware or here)
 const nonce = crypto.randomUUID();
+const gtmScript = generateGtmScript({ containers: 'GTM-XXXXXX' });
 ---
 
 <html>
   <head>
-    <GtmHead
-      containers="GTM-XXXXXX"
-      scriptAttributes={{ nonce }}
-    />
+    <script is:inline nonce={nonce} set:html={gtmScript} />
   </head>
   <body>
     <slot />

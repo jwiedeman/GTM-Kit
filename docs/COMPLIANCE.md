@@ -87,7 +87,7 @@ client.setConsentDefaults(
 );
 
 // Step 2: Initialize GTM
-await client.init();
+client.init();
 
 // Step 3: Update consent when user makes a choice
 function handleConsentChoice(preferences) {
@@ -396,7 +396,7 @@ client.setConsentDefaults(
 // Global default (rest of world)
 client.setConsentDefaults(getConsentPreset('allGranted'));
 
-await client.init();
+client.init();
 ```
 
 ### Pattern 2: Consent Management Platform (CMP) Integration
@@ -448,7 +448,7 @@ async function initGtmWithRegion() {
     client.setConsentDefaults(getConsentPreset('allGranted'));
   }
 
-  await client.init();
+  client.init();
   return client;
 }
 ```

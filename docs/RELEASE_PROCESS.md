@@ -2,6 +2,8 @@
 
 This document outlines the release process, versioning strategy, and quality gates for GTM-Kit.
 
+> **Note:** releases are cut by `semantic-release` (`pnpm release`, config in `.releaserc*`), driven by conventional commits. The manual steps below (including `pnpm version:bump`, which no longer exists) describe the older flow and are kept for reference.
+
 ---
 
 ## Table of Contents

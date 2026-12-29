@@ -6,7 +6,7 @@
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/@jwiedeman/gtm-kit-next)](https://bundlephobia.com/package/@jwiedeman/gtm-kit-next)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Next.js](https://img.shields.io/badge/Next.js-13+-000000.svg?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-13.4+-000000.svg?logo=next.js)](https://nextjs.org/)
 
 **Next.js App Router components for Google Tag Manager. Server components ready.**
 
@@ -89,7 +89,7 @@ function BuyButton({ client }) {
 | Feature                | Description                                             |
 | ---------------------- | ------------------------------------------------------- |
 | **Server Components**  | `GtmHeadScript` and `GtmNoScript` are server components |
-| **App Router**         | Built for Next.js 13+ App Router                        |
+| **App Router**         | Built for Next.js 13.4+ App Router                      |
 | **Auto Page Tracking** | `useTrackPageViews` hook for route changes              |
 | **CSP Support**        | Nonce support for Content Security Policy               |
 | **TypeScript**         | Full type definitions included                          |

@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@jwiedeman/gtm-kit)
 
-**Framework-agnostic Google Tag Manager client. Zero dependencies. About 8 KB gzipped for everything, less when tree-shaken.**
+**Framework-agnostic Google Tag Manager client. Zero dependencies. About 8.6 KB gzipped for a full import, less when tree-shaken.**
 
 The foundation of GTM Kit - works with any JavaScript project, framework, or build system.
 

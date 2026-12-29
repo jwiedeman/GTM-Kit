@@ -742,11 +742,11 @@ useTrackPageViews({ route: useRoute(), client });
 
 ```javascript
 // ❌ Wrong
-import { push } from '@jwiedeman/gtm-kit-astro/client';
+import { push } from '@jwiedeman/gtm-kit-astro';
 push({ event: 'page_view' }); // Warning: GTM not ready
 
 // ✅ Correct
-import { initGtm, push } from '@jwiedeman/gtm-kit-astro/client';
+import { initGtm, push } from '@jwiedeman/gtm-kit-astro';
 
 initGtm({ containers: 'GTM-ABC123' });
 push({ event: 'page_view' }); // Works!
@@ -777,13 +777,13 @@ fired tags with implied consent.
 ```typescript
 // ❌ Wrong order
 const client = createGtmClient({ containers: 'GTM-ABC123' });
-await client.init();
+client.init();
 client.setConsentDefaults({ analytics_storage: 'denied' }); // Warning: Too late!
 
 // ✅ Correct order
 const client = createGtmClient({ containers: 'GTM-ABC123' });
 client.setConsentDefaults({ analytics_storage: 'denied' });
-await client.init();
+client.init();
 ```
 
 ---
@@ -1177,4 +1177,4 @@ function App() {
 
 ---
 
-_Generated for GTM-Kit v1.1.6_
+_Last reviewed against GTM-Kit v1.7.0_

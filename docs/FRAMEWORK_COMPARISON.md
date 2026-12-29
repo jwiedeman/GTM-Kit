@@ -87,14 +87,15 @@ import { initGtm } from '@jwiedeman/gtm-kit-astro';
 initGtm({ containers: 'GTM-XXXXXX' });
 ```
 
-Or use the component:
+Or render the snippet at build time in a layout:
 
 ```astro
 ---
-import { GtmHead } from '@jwiedeman/gtm-kit-astro/components';
+import { generateGtmScript } from '@jwiedeman/gtm-kit-astro/components';
+const gtmScript = generateGtmScript({ containers: 'GTM-XXXXXX' });
 ---
 <head>
-  <GtmHead containers="GTM-XXXXXX" enablePageTracking />
+  <script is:inline set:html={gtmScript} />
 </head>
 ```
 

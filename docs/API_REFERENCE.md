@@ -75,10 +75,10 @@ type ContainerConfigInput =
 Initializes the GTM client and loads container scripts.
 
 ```typescript
-await client.init();
+client.init();
 ```
 
-Returns: `Promise<void>`
+Returns: `void`. Use `client.whenReady()` (returns a promise) to wait for the container scripts to load.
 
 #### client.push(value)
 
@@ -92,7 +92,7 @@ client.push({ event: 'page_view', page_path: '/home' });
 | --------- | ---------------- | --------------------------- |
 | `value`   | `DataLayerValue` | Object to push to dataLayer |
 
-Returns: `boolean` - Whether the push was successful
+Returns: `void`. Values pushed before `init()` are queued and delivered once GTM loads.
 
 #### client.setConsentDefaults(state, options?)
 
@@ -220,7 +220,7 @@ import { getConsentPreset, consentPresets } from '@jwiedeman/gtm-kit';
 const eeaDefaults = getConsentPreset('eeaDefault');
 
 // Available presets
-consentPresets.eeaDefault; // All denied (GDPR-compliant)
+consentPresets.eeaDefault; // All denied (all denied)
 consentPresets.allGranted; // All granted
 consentPresets.analyticsOnly; // Only analytics granted
 ```
@@ -606,7 +606,7 @@ Returns the full GTM context with a reactive `initialized` signal.
 ```tsx
 import { useGtm } from '@jwiedeman/gtm-kit-solid';
 
-const { client, push, consent, whenReady, isReady, initialized } = useGtm();
+const { client, push, setConsentDefaults, updateConsent, whenReady, isReady, initialized } = useGtm();
 ```
 
 #### useGtmClient()
@@ -1091,7 +1091,7 @@ Initializes the GTM client.
 
 ```astro
 <script>
-  import { initGtm } from '@jwiedeman/gtm-kit-astro/client';
+  import { initGtm } from '@jwiedeman/gtm-kit-astro';
 
   const client = initGtm({
     containers: 'GTM-XXXXXX'
@@ -1104,7 +1104,7 @@ Initializes the GTM client.
 Gets the current client instance (or null).
 
 ```javascript
-import { getGtmClient } from '@jwiedeman/gtm-kit-astro/client';
+import { getGtmClient } from '@jwiedeman/gtm-kit-astro';
 
 const client = getGtmClient();
 ```
@@ -1114,7 +1114,7 @@ const client = getGtmClient();
 Gets the client or throws if not initialized.
 
 ```javascript
-import { requireGtmClient } from '@jwiedeman/gtm-kit-astro/client';
+import { requireGtmClient } from '@jwiedeman/gtm-kit-astro';
 
 const client = requireGtmClient(); // Throws if not initialized
 ```
@@ -1124,7 +1124,7 @@ const client = requireGtmClient(); // Throws if not initialized
 Pushes to dataLayer (works even before initialization).
 
 ```javascript
-import { push } from '@jwiedeman/gtm-kit-astro/client';
+import { push } from '@jwiedeman/gtm-kit-astro';
 
 push({ event: 'page_view', page_path: '/home' });
 ```
@@ -1134,7 +1134,7 @@ push({ event: 'page_view', page_path: '/home' });
 Sets consent defaults.
 
 ```javascript
-import { setConsentDefaults } from '@jwiedeman/gtm-kit-astro/client';
+import { setConsentDefaults } from '@jwiedeman/gtm-kit-astro';
 
 setConsentDefaults({
   ad_storage: 'denied',
@@ -1147,7 +1147,7 @@ setConsentDefaults({
 Updates consent state.
 
 ```javascript
-import { updateConsent } from '@jwiedeman/gtm-kit-astro/client';
+import { updateConsent } from '@jwiedeman/gtm-kit-astro';
 
 updateConsent({
   analytics_storage: 'granted'
@@ -1159,7 +1159,7 @@ updateConsent({
 Waits for GTM scripts to load.
 
 ```javascript
-import { whenReady } from '@jwiedeman/gtm-kit-astro/client';
+import { whenReady } from '@jwiedeman/gtm-kit-astro';
 
 await whenReady();
 ```
@@ -1169,7 +1169,7 @@ await whenReady();
 Cleans up the client.
 
 ```javascript
-import { teardown } from '@jwiedeman/gtm-kit-astro/client';
+import { teardown } from '@jwiedeman/gtm-kit-astro';
 
 teardown();
 ```
@@ -1181,7 +1181,7 @@ teardown();
 Manually tracks a page view.
 
 ```javascript
-import { trackPageView } from '@jwiedeman/gtm-kit-astro/client';
+import { trackPageView } from '@jwiedeman/gtm-kit-astro';
 
 trackPageView({
   eventName: 'page_view',
@@ -1195,7 +1195,7 @@ trackPageView({
 Auto-tracks with Astro View Transitions.
 
 ```javascript
-import { setupViewTransitions } from '@jwiedeman/gtm-kit-astro/client';
+import { setupViewTransitions } from '@jwiedeman/gtm-kit-astro';
 
 const cleanup = setupViewTransitions({
   eventName: 'page_view'
@@ -1210,7 +1210,7 @@ cleanup();
 Auto-tracks with standard navigation.
 
 ```javascript
-import { setupPageTracking } from '@jwiedeman/gtm-kit-astro/client';
+import { setupPageTracking } from '@jwiedeman/gtm-kit-astro';
 
 const cleanup = setupPageTracking();
 ```
@@ -1351,4 +1351,4 @@ pushEcommerce(client, 'purchase', {
 
 ---
 
-_Generated for GTM-Kit v1.1.6_
+_Last reviewed against GTM-Kit v1.7.0_

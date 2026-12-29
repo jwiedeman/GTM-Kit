@@ -195,8 +195,8 @@ import { trackPageView } from '@jwiedeman/gtm-kit-astro';
 
 trackPageView({
   eventName: 'page_view',
-  pagePath: '/custom-path',
-  pageTitle: 'Custom Title'
+  includeQueryParams: false,
+  additionalData: { page_title: 'Custom Title' }
 });
 ```
 

@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 import { GtmHeadScript, GtmNoScript } from '@jwiedeman/gtm-kit-next';
 import { AppProviders } from './providers';
 
-const GTM_CONTAINERS = ['GTM-XXXXXXX'] as const;
+const GTM_CONTAINERS = ['GTM-XXXXXXX'];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -74,7 +74,7 @@ function handleClick() {
 | **TypeScript**      | Full type definitions included |
 | **Consent Mode v2** | Consent Mode v2 support        |
 | **SSR Compatible**  | Safe for Nuxt and Vite SSR     |
-| **Lightweight**     | ~4KB gzipped                   |
+| **Lightweight**     | ~8.9KB gzipped (with core)     |
 
 ---
 

@@ -62,7 +62,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     containers: 'GTM-XXXXXX', // Replace with your GTM ID
     dataLayerName: 'nuxtAppDataLayer',
     onBeforeInit: (client) => {
-      // Set GDPR-compliant consent defaults
+      // Deny everything by default for EEA visitors
       client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   };
@@ -216,10 +216,10 @@ import { createNuxtGtmPlugin } from '@jwiedeman/gtm-kit-nuxt';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const client = createNuxtGtmPlugin(nuxtApp.vueApp, {
-    containers: 'GTM-XXXXXX',
-    trackPageViews: true,
-    pageViewEventName: 'page_view'
+    containers: 'GTM-XXXXXX'
   });
+
+  // Page views are tracked separately with the useTrackPageViews() composable
 
   // Optionally expose client globally
   return {
