@@ -10,7 +10,7 @@ and custom event demos.
 - Install dependencies from the monorepo root: `pnpm install`
 - Build the workspace packages so the example can consume the latest artifacts:
   ```sh
-  pnpm build --filter @jwiedeman/gtm-kit --filter @jwiedeman/gtm-kit-react
+  pnpm --filter @jwiedeman/gtm-kit --filter @jwiedeman/gtm-kit-react build
   ```
 
 ## Running locally

@@ -18,7 +18,7 @@ Open http://localhost:3000 to view the app.
 
 - Client-side GTM initialization (SSR-safe)
 - Page-view tracking on route changes with `useTrackPageViews`
-- Consent Mode v2 with GDPR defaults
+- Consent Mode v2 defaults (all denied for EEA visitors)
 - Cookie banner with consent management
 - Event tracking from Vue components
 
@@ -74,17 +74,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 ### 3. Add Page Tracking (app.vue)
 
+The GTM plugin only exists in the browser (`.client.ts`), so the composable is loaded after mount:
+
 ```vue
 <script setup lang="ts">
-import { useTrackPageViews } from '@jwiedeman/gtm-kit-nuxt';
+import { onMounted } from 'vue';
 
 const route = useRoute();
 
-useTrackPageViews({
-  route,
-  eventName: 'page_view',
-  includeQueryParams: true,
-  trackInitialPageView: true
+onMounted(async () => {
+  const { useTrackPageViews } = await import('@jwiedeman/gtm-kit-nuxt');
+
+  useTrackPageViews({
+    route,
+    eventName: 'page_view',
+    includeQueryParams: true,
+    trackInitialPageView: true
+  });
 });
 </script>
 
@@ -122,10 +128,10 @@ const handleClick = () => {
 <script setup lang="ts">
 import { useNuxtGtmConsent } from '@jwiedeman/gtm-kit-nuxt';
 
-const { update } = useNuxtGtmConsent();
+const { updateConsent } = useNuxtGtmConsent();
 
 const acceptAll = () => {
-  update({
+  updateConsent({
     analytics_storage: 'granted',
     ad_storage: 'granted',
     ad_user_data: 'granted',
@@ -155,7 +161,7 @@ GTM Kit is designed to work safely with Nuxt's SSR:
 import {
   useNuxtGtm, // Full GTM context (push, client, consent)
   useNuxtGtmPush, // Just the push function
-  useNuxtGtmConsent, // Consent management (update, setDefaults)
+  useNuxtGtmConsent, // Consent management (updateConsent, setConsentDefaults)
   useNuxtGtmClient, // Raw GTM client instance
   useTrackPageViews // Automatic page view tracking
 } from '@jwiedeman/gtm-kit-nuxt';
@@ -191,7 +197,7 @@ pnpm e2e:test
 
 ### Page views not tracking on navigation
 
-- Make sure `useTrackPageViews` is called in `app.vue` or a layout
+- Make sure `useTrackPageViews` is called in `app.vue` or a layout, after the client plugin has run
 - Verify `useRoute()` is available (should be auto-imported)
 - Check that `trackInitialPageView` is set to `true`
 

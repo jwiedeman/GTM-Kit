@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { GtmHeadScript, GtmNoScript } from '@jwiedeman/gtm-kit-next';
 
 import { Navigation } from '../components/navigation';
 import { ConsentBanner } from '../components/consent-banner';
-import { GTM_CONTAINERS } from '../lib/gtm';
+import { CONSENT_COOKIE_NAME, parseConsentCookie } from '../lib/consent-cookie';
+import { DEFAULT_CONSENT, GTM_CONTAINERS } from '../lib/gtm';
 import { createNonce } from '../lib/nonce';
 import { AppProviders } from './providers';
 
@@ -16,12 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading the cookie makes this layout render per request, so the nonce is fresh each time
+  // and the consent defaults reflect what this visitor chose last time (denied on a first visit).
+  const stored = cookies().get(CONSENT_COOKIE_NAME)?.value;
+  const consentDefaults = parseConsentCookie(stored && decodeURIComponent(stored)) ?? DEFAULT_CONSENT;
   const nonce = createNonce();
 
   return (
     <html lang="en">
       <head>
-        <GtmHeadScript containers={GTM_CONTAINERS} dataLayerName="nextAppDataLayer" scriptAttributes={{ nonce }} />
+        <GtmHeadScript
+          containers={GTM_CONTAINERS}
+          dataLayerName="nextAppDataLayer"
+          scriptAttributes={{ nonce }}
+          consentDefaults={consentDefaults}
+        />
       </head>
       <body>
         <GtmNoScript containers={GTM_CONTAINERS} dataLayerName="nextAppDataLayer" />

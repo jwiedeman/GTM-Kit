@@ -18,7 +18,7 @@ Open http://localhost:5173 to view the app.
 
 - GTM script injection with custom data layer name
 - Vue Router page view tracking
-- Consent Mode v2 with GDPR defaults
+- Consent Mode v2 defaults (all denied for EEA visitors)
 - Cookie banner with consent management
 - Event tracking from Vue components
 
@@ -125,10 +125,10 @@ const handleClick = () => {
 <script setup lang="ts">
 import { useGtmConsent } from '@jwiedeman/gtm-kit-vue';
 
-const { update } = useGtmConsent();
+const { updateConsent } = useGtmConsent();
 
 const acceptAll = () => {
-  update({
+  updateConsent({
     analytics_storage: 'granted',
     ad_storage: 'granted',
     ad_user_data: 'granted',
@@ -137,7 +137,7 @@ const acceptAll = () => {
 };
 
 const rejectAll = () => {
-  update({
+  updateConsent({
     analytics_storage: 'denied',
     ad_storage: 'denied',
     ad_user_data: 'denied',
@@ -180,7 +180,7 @@ pnpm e2e:test
 ### Consent not updating
 
 - Verify the consent update is called after user interaction
-- Check browser cookies for persisted consent state
+- This example does not persist the visitor's choice; store it yourself (cookie or localStorage) and re-apply it on load
 
 ## Learn More
 

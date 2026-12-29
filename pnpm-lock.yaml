@@ -258,6 +258,9 @@ importers:
 
   examples/react-strict-mode:
     dependencies:
+      '@jwiedeman/gtm-kit':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@jwiedeman/gtm-kit-react':
         specifier: workspace:*
         version: link:../../packages/react-modern
