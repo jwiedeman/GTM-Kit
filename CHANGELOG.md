@@ -1,3 +1,13 @@
+# [1.8.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.7.0...v1.8.0) (2026-12-29)
+
+### Bug Fixes
+
+- **cli:** stop calling denied-by-default consent a GDPR feature; correct react adapter description ([1f61038](https://github.com/jwiedeman/GTM-Kit/commit/1f610382481af03cca19a92da2307b3c69e9622c))
+
+### Features
+
+- **core:** export EEA region code lists and warn on non-ISO consent regions ([e55e0c0](https://github.com/jwiedeman/GTM-Kit/commit/e55e0c0f80ffb7a9a75250abdc02bbd56b77ff91))
+
 # [1.7.0](https://github.com/jwiedeman/GTM-Kit/compare/v1.6.1...v1.7.0) (2026-12-17)
 
 ### Features
