@@ -71,7 +71,7 @@ function BuyButton() {
 | **Fine-Grained**    | Only updates what needs to update   |
 | **Context-Based**   | Uses Solid's context API            |
 | **TypeScript**      | Full type definitions included      |
-| **Consent Mode v2** | Built-in GDPR compliance            |
+| **Consent Mode v2** | Consent Mode v2 support             |
 | **SSR Compatible**  | Safe for SolidStart SSR             |
 
 ---
@@ -238,11 +238,11 @@ function PageTracker() {
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ```tsx
 import { GtmProvider, useGtmConsent } from '@jwiedeman/gtm-kit-solid';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // In your root component
 function App() {
@@ -251,7 +251,7 @@ function App() {
       containers="GTM-XXXXXX"
       onBeforeInit={(client) => {
         // Deny by default for EU users
-        client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+        client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
       }}
     >
       <MyApp />

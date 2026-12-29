@@ -207,7 +207,7 @@ export function BuyButton() {
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 **If you render GTM with `<GtmHeadScript>`**, set the defaults on that component. The GTM
 script starts loading while the HTML is parsed; anything you set from client code runs after
@@ -216,13 +216,13 @@ hydration, which can be too late.
 ```tsx
 // app/layout.tsx
 import { GtmHeadScript } from '@jwiedeman/gtm-kit-next';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 <head>
   <GtmHeadScript
     containers="GTM-XXXXXX"
     consentDefaults={consentPresets.eeaDefault}
-    consentDefaultsOptions={{ region: ['EEA'], waitForUpdate: 500 }}
+    consentDefaultsOptions={{ region: [...EEA_REGION_CODES], waitForUpdate: 500 }}
   />
 </head>;
 ```
@@ -232,13 +232,13 @@ import { consentPresets } from '@jwiedeman/gtm-kit';
 ```tsx
 // app/providers/gtm.tsx
 'use client';
-import { createGtmClient, consentPresets } from '@jwiedeman/gtm-kit';
+import { createGtmClient, consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 import { useTrackPageViews } from '@jwiedeman/gtm-kit-next';
 
 const client = createGtmClient({ containers: 'GTM-XXXXXX' });
 
 // Set consent defaults BEFORE init
-client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
 client.init();
 
 export function GtmProvider({ children }) {
@@ -254,7 +254,7 @@ export { client };
 // app/components/CookieBanner.tsx
 'use client';
 import { client } from '../providers/gtm';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 export function CookieBanner() {
   // Accept all tracking

@@ -75,7 +75,7 @@ function BuyButton() {
 | **Hooks-Based**     | Modern React patterns with Context API     |
 | **React 18 and 19** | For React 16/17 use `gtm-kit-react-legacy` |
 | **TypeScript**      | Full type definitions included             |
-| **Consent Mode v2** | Built-in GDPR compliance hooks             |
+| **Consent Mode v2** | Consent Mode v2 support                    |
 | **SSR Compatible**  | Safe for Next.js, Remix, etc.              |
 
 ---
@@ -193,7 +193,7 @@ function Tracked() {
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ### Setting Consent Defaults Before GTM Loads
 
@@ -201,14 +201,14 @@ function Tracked() {
 
 ```tsx
 import { GtmProvider } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 function App() {
   return (
     <GtmProvider
       config={{ containers: 'GTM-XXXXXX' }}
       onBeforeInit={(client) => {
-        client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+        client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
       }}
     >
       <YourApp />
@@ -221,13 +221,13 @@ function App() {
 
 ```tsx
 import { GtmProvider, useGtmConsent } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 function ConsentInitializer({ children }) {
   const { setConsentDefaults } = useGtmConsent();
 
   useEffect(() => {
-    setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }, [setConsentDefaults]);
 
   return <>{children}</>;
@@ -248,7 +248,7 @@ function App() {
 
 ```tsx
 import { useGtmConsent } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 function CookieBanner() {
   const { updateConsent } = useGtmConsent();
@@ -303,7 +303,7 @@ updateConsent({ ad_storage: 'granted', ad_user_data: 'granted' });
   }}
   onBeforeInit={(client) => {
     // Called before GTM loads - ideal for consent defaults
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }}
   onAfterInit={(client) => {
     // Called after GTM loads

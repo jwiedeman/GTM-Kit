@@ -75,7 +75,7 @@ pnpm add @jwiedeman/gtm-kit @jwiedeman/gtm-kit-svelte
 | **Context API**     | Uses Svelte context for DI      |
 | **Reactive**        | Fully reactive with `$` syntax  |
 | **TypeScript**      | Full type definitions included  |
-| **Consent Mode v2** | Built-in GDPR compliance        |
+| **Consent Mode v2** | Consent Mode v2 support         |
 | **SSR Compatible**  | Safe for SvelteKit SSR          |
 
 ---
@@ -231,13 +231,13 @@ call `getGtmContext()` there without throwing.
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
   import { createGtmStore, setGtmContext } from '@jwiedeman/gtm-kit-svelte';
-  import { consentPresets } from '@jwiedeman/gtm-kit';
+  import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
   import { browser } from '$app/environment';
 
   if (browser) {
@@ -245,7 +245,7 @@ call `getGtmContext()` there without throwing.
       containers: 'GTM-XXXXXX',
       onBeforeInit: (client) => {
         // Deny by default for EU users
-        client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+        client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
       }
     });
     setGtmContext(gtm);

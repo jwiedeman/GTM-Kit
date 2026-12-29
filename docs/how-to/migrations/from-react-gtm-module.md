@@ -139,13 +139,13 @@ Both containers share the same dataLayer and consent state. Use `client.getDiagn
 `react-gtm-module` has no consent-mode primitives. You'd typically push raw `['consent', 'default', {...}]` arrays and hope. With GTM Kit:
 
 ```tsx
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 <GtmProvider
   config={{ containers: 'GTM-XXX' }}
   onBeforeInit={(client) => {
     // Set defaults BEFORE the GTM script loads — required by Google.
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     client.setConsentDefaults(consentPresets.allGranted); // rest of world
   }}
 >

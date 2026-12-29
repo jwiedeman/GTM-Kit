@@ -130,10 +130,12 @@ Mount `<GtmBridge />` once inside your `<GtmProvider>`.
 `@next/third-parties` has no primitives for this. With GTM Kit, pass an `onBeforeInit` to your provider:
 
 ```tsx
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
+
 <GtmProvider
   config={{ containers: ['GTM-XXXXXXX'] }}
   onBeforeInit={(client) => {
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     client.setConsentDefaults(consentPresets.allGranted);
   }}
 >

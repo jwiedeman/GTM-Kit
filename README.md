@@ -15,7 +15,7 @@ Works with React, Vue, Next.js, Nuxt, Svelte, SolidJS, Remix, Astro, or vanilla 
 
 <!-- Badges: Package Status -->
 
-![core](https://img.shields.io/badge/core-8.3KB-brightgreen?logo=javascript&logoColor=white)
+![core](https://img.shields.io/badge/core-8.6KB-brightgreen?logo=javascript&logoColor=white)
 ![react](https://img.shields.io/badge/react-11.6KB-61DAFB?logo=react&logoColor=white)
 ![vue](https://img.shields.io/badge/vue-8.7KB-4FC08D?logo=vuedotjs&logoColor=white)
 ![next](https://img.shields.io/badge/next-7.3KB-000000?logo=nextdotjs&logoColor=white)
@@ -26,7 +26,7 @@ Works with React, Vue, Next.js, Nuxt, Svelte, SolidJS, Remix, Astro, or vanilla 
 ![svelte](https://img.shields.io/badge/svelte-10.0KB-FF3E00?logo=svelte&logoColor=white)
 ![solid](https://img.shields.io/badge/solid-12.5KB-2C4F7C?logo=solid&logoColor=white)
 ![remix](https://img.shields.io/badge/remix-11.6KB-000000?logo=remix&logoColor=white)
-![astro](https://img.shields.io/badge/astro-8.4KB-FF5D01?logo=astro&logoColor=white)
+![astro](https://img.shields.io/badge/astro-8.6KB-FF5D01?logo=astro&logoColor=white)
 
 <!-- Badges: npm -->
 
@@ -48,6 +48,8 @@ Works with React, Vue, Next.js, Nuxt, Svelte, SolidJS, Remix, Astro, or vanilla 
 
 Not sure which package you need? Run `npx @jwiedeman/gtm-kit-cli init` in your project: it
 detects the framework and prints the install command and setup code.
+
+Coming from `react-gtm-module`? See the [migration guide](docs/how-to/migrations/from-react-gtm-module.md) (before/after code and API mapping).
 
 ### Packages
 
@@ -82,7 +84,7 @@ Every adapter installs the core package for you.
 | Browse all of this as a website         | [jwiedeman.github.io/GTM-Kit](https://jwiedeman.github.io/GTM-Kit/)                                             |
 | See every function and option           | [API reference](docs/API_REFERENCE.md)                                                                          |
 
-On this page: [Features](#features-at-a-glance) · [Installation](#installation) · [Quick start](#quick-start-5-minutes) · [Consent Mode](#consent-mode-v2-gdpr) · [Ecommerce](#ecommerce-events-ga4) · [Inspector](#datalayer-inspector) · [Troubleshooting](#troubleshooting) · [Support matrix](#framework-support-matrix)
+On this page: [Features](#features-at-a-glance) · [Installation](#installation) · [Quick start](#quick-start-5-minutes) · [Consent Mode](#consent-mode-v2) · [Ecommerce](#ecommerce-events-ga4) · [Inspector](#datalayer-inspector) · [Troubleshooting](#troubleshooting) · [Support matrix](#framework-support-matrix)
 
 ---
 
@@ -92,24 +94,24 @@ Everything you need for production GTM implementations, out of the box:
 
 ### Core Capabilities
 
-| Feature                 | Description                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| **Auto-Queue**          | Counts events pushed before GTM loads and tells you if GTM never arrives.           |
-| **Consent Mode v2**     | Granular GDPR compliance with presets for all-granted, all-denied, or mixed states. |
-| **StrictMode-Safe**     | No double-fires in React development mode. Handled automatically.                   |
-| **SSR/SSG Ready**       | Works with Next.js, Nuxt, Remix, SvelteKit - no hydration mismatches.               |
-| **Multiple Containers** | Load multiple GTM containers with independent configs.                              |
-| **CSP Nonce Support**   | Content Security Policy compatible with nonce injection.                            |
-| **Zero Dependencies**   | Core is 5.3KB gzipped. No bloat.                                                    |
+| Feature                 | Description                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| **Auto-Queue**          | Counts events pushed before GTM loads and tells you if GTM never arrives.                   |
+| **Consent Mode v2**     | Typed Consent Mode v2 signalling with presets for all-granted, all-denied, or mixed states. |
+| **StrictMode-Safe**     | No double-fires in React development mode. Handled automatically.                           |
+| **SSR/SSG Ready**       | Works with Next.js, Nuxt, Remix, SvelteKit - no hydration mismatches.                       |
+| **Multiple Containers** | Load multiple GTM containers with independent configs.                                      |
+| **CSP Nonce Support**   | Content Security Policy compatible with nonce injection.                                    |
+| **Zero Dependencies**   | Core is about 8.6KB gzipped (`createGtmClient` import, measured). No bloat.                 |
 
-### Consent Mode v2 (GDPR)
+### Consent Mode v2
 
 | Feature              | Description                                                            |
 | -------------------- | ---------------------------------------------------------------------- |
 | **Granular Updates** | Update individual consent categories without affecting others.         |
 | **Partial Updates**  | Only send what changed - `{ analytics_storage: 'granted' }` works.     |
 | **Built-in Presets** | `eeaDefault` (all denied), `allGranted`, `analyticsOnly` ready to use. |
-| **Region Scoping**   | Apply different defaults per region (EEA, US-CA, etc.).                |
+| **Region Scoping**   | Apply different defaults per region (EEA countries, US-CA, etc.).      |
 | **waitForUpdate**    | Hold tags until explicit consent arrives.                              |
 | **CMP Integration**  | Bridge any consent platform with typed helpers.                        |
 
@@ -157,13 +159,13 @@ how many early events there were and whether GTM ever showed up.
 
 ## Why GTM Kit?
 
-| Problem                               | GTM Kit Solution                  |
-| ------------------------------------- | --------------------------------- |
-| "GTM fires twice in React StrictMode" | We handle it. Zero double-fires.  |
-| "How do I do Consent Mode v2?"        | One-liner with built-in presets.  |
-| "I need multiple GTM containers"      | Pass an array. Done.              |
-| "It breaks SSR"                       | Nope. SSR-safe by default.        |
-| "The bundle is huge"                  | Core is 5.3KB gzipped. Zero deps. |
+| Problem                               | GTM Kit Solution                   |
+| ------------------------------------- | ---------------------------------- |
+| "GTM fires twice in React StrictMode" | We handle it. Zero double-fires.   |
+| "How do I do Consent Mode v2?"        | One-liner with built-in presets.   |
+| "I need multiple GTM containers"      | Pass an array. Done.               |
+| "It breaks SSR"                       | Nope. SSR-safe by default.         |
+| "The bundle is huge"                  | Core is ~8.6KB gzipped. Zero deps. |
 
 ---
 
@@ -389,21 +391,23 @@ Works with Vite, Webpack, esbuild, plain `<script>` tags—anything.
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
-Required for EU compliance. GTM Kit makes it easy:
+Consent Mode v2 is how Google tags receive the visitor's consent state. GTM Kit sends those signals in the right order. It does not make a site GDPR-compliant; that depends on your banner, legal basis and data handling.
+
+> **`region` takes country codes, not `EEA`.** Google's consent `region` accepts ISO 3166-1 country codes (`DE`) and ISO 3166-2 subdivision codes (`US-CA`). Use the exported `EEA_REGION_CODES` (EU27 + IS, LI, NO), or `UK_CH_REGION_CODES` (`GB`, `CH`) for the UK and Switzerland. Earlier docs showed `region: ['EEA']`, which matches no visitor; GTM Kit now logs a warning if you pass it.
 
 ```tsx
 // React example
 import { GtmProvider, useGtmConsent } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // Set defaults BEFORE GTM loads (required by Google)
 <GtmProvider
   config={{ containers: 'GTM-XXXXXX' }}
   onBeforeInit={(client) => {
     // Deny everything by default for EU users
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }}
 >
   <App />
@@ -442,7 +446,7 @@ function CookieBanner() {
 
 **Built-in presets:**
 
-- `consentPresets.eeaDefault` — All denied (GDPR default)
+- `consentPresets.eeaDefault` — All denied (the usual default for visitors who must opt in)
 - `consentPresets.allGranted` — All granted
 - `consentPresets.analyticsOnly` — Analytics only, no ads
 
@@ -867,7 +871,7 @@ function DebugPanel() {
 
 | Framework     | Package                           | Status    | Min Version | Tests                                                                   | Coverage                                                        | Size                                                   |
 | ------------- | --------------------------------- | --------- | ----------- | ----------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------ |
-| Vanilla JS    | `@jwiedeman/gtm-kit`              | ✅ Stable | ES2018+     | ![621 tests](https://img.shields.io/badge/tests-621_passed-brightgreen) | ![96%](https://img.shields.io/badge/coverage-96%25-brightgreen) | ![5.3KB](https://img.shields.io/badge/gzip-5.3KB-blue) |
+| Vanilla JS    | `@jwiedeman/gtm-kit`              | ✅ Stable | ES2018+     | ![621 tests](https://img.shields.io/badge/tests-621_passed-brightgreen) | ![96%](https://img.shields.io/badge/coverage-96%25-brightgreen) | ![8.6KB](https://img.shields.io/badge/gzip-8.6KB-blue) |
 | React (hooks) | `@jwiedeman/gtm-kit-react`        | ✅ Stable | 18+         | ![55 tests](https://img.shields.io/badge/tests-55_passed-brightgreen)   | ![90%](https://img.shields.io/badge/coverage-90%25-green)       | ![6.0KB](https://img.shields.io/badge/gzip-6.0KB-blue) |
 | React (class) | `@jwiedeman/gtm-kit-react-legacy` | ✅ Stable | 16.0+       | ![6 tests](https://img.shields.io/badge/tests-6_passed-brightgreen)     | ![98%](https://img.shields.io/badge/coverage-98%25-brightgreen) | ![5.7KB](https://img.shields.io/badge/gzip-5.7KB-blue) |
 | Next.js       | `@jwiedeman/gtm-kit-next`         | ✅ Stable | 13+         | ![25 tests](https://img.shields.io/badge/tests-25_passed-brightgreen)   | ![86%](https://img.shields.io/badge/coverage-86%25-green)       | ![7.2KB](https://img.shields.io/badge/gzip-7.2KB-blue) |

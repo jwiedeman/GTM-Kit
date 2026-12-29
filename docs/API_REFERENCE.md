@@ -108,16 +108,16 @@ client.setConsentDefaults(
   },
   {
     waitForUpdate: 500,
-    region: ['US-CA', 'EEA']
+    region: ['US-CA', ...EEA_REGION_CODES]
   }
 );
 ```
 
-| Parameter               | Type           | Description                                  |
-| ----------------------- | -------------- | -------------------------------------------- |
-| `state`                 | `ConsentState` | Consent key/value pairs                      |
-| `options.waitForUpdate` | `number`       | Milliseconds to wait for consent update      |
-| `options.region`        | `string[]`     | ISO 3166-2 region codes for regional consent |
+| Parameter               | Type           | Description                                                   |
+| ----------------------- | -------------- | ------------------------------------------------------------- |
+| `state`                 | `ConsentState` | Consent key/value pairs                                       |
+| `options.waitForUpdate` | `number`       | Milliseconds to wait for consent update                       |
+| `options.region`        | `string[]`     | ISO 3166-1 country / ISO 3166-2 subdivision codes (not `EEA`) |
 
 #### client.updateConsent(state, options?)
 

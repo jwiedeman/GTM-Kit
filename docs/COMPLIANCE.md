@@ -1,14 +1,18 @@
-# GTM-Kit Privacy & Compliance Guide
+# GTM-Kit Consent Mode & Privacy Patterns
 
-This guide covers GDPR, CCPA, and other privacy compliance patterns when using GTM-Kit.
+This guide covers consent-signalling patterns for GDPR, CCPA, and similar regimes when using GTM-Kit.
+
+> **This is not legal advice, and GTM-Kit does not make a site compliant.** Consent Mode is a signalling mechanism: it tells Google tags what the visitor has agreed to. Whether your consent flow, banner, records and data handling satisfy the law is up to you and your counsel.
+>
+> **Region codes:** Google's consent `region` takes ISO 3166-1 country codes (`DE`) or ISO 3166-2 subdivision codes (`US-CA`), not group names like `EEA`. Use the exported `EEA_REGION_CODES` and `UK_CH_REGION_CODES` lists. See [Consent region codes](./how-to/consent.md#region-codes).
 
 ---
 
 ## Table of Contents
 
 - [Understanding Consent Mode](#understanding-consent-mode)
-- [GDPR Compliance (EU/EEA)](#gdpr-compliance-eueea)
-- [CCPA Compliance (California)](#ccpa-compliance-california)
+- [GDPR / EU-EEA Consent Patterns](#gdpr--eu-eea-consent-patterns)
+- [CCPA / California Consent Patterns](#ccpa--california-consent-patterns)
 - [Other Regulations](#other-regulations)
 - [Implementation Patterns](#implementation-patterns)
 - [Testing Compliance](#testing-compliance)
@@ -42,7 +46,7 @@ Google Consent Mode v2 allows you to adjust how Google tags behave based on user
 
 ---
 
-## GDPR Compliance (EU/EEA)
+## GDPR / EU-EEA Consent Patterns
 
 The General Data Protection Regulation requires explicit consent before tracking EU/EEA users.
 
@@ -57,7 +61,7 @@ The General Data Protection Regulation requires explicit consent before tracking
 ### Implementation
 
 ```typescript
-import { createGtmClient, getConsentPreset } from '@jwiedeman/gtm-kit';
+import { createGtmClient, getConsentPreset, EEA_UK_CH_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const client = createGtmClient({
   containers: 'GTM-XXXXXX'
@@ -65,7 +69,7 @@ const client = createGtmClient({
 
 // Step 1: Set default consent (deny all) BEFORE init
 client.setConsentDefaults(getConsentPreset('eeaDefault'), {
-  region: ['EEA', 'GB', 'CH'], // EU, UK, Switzerland
+  region: [...EEA_UK_CH_REGION_CODES], // EEA states + UK + Switzerland
   waitForUpdate: 500
 });
 
@@ -191,7 +195,7 @@ client.setConsentDefaults(
     ad_personalization: 'denied'
   },
   {
-    region: ['EEA', 'GB', 'CH'], // Strict for EU
+    region: [...EEA_UK_CH_REGION_CODES], // Strict for Europe
     waitForUpdate: 500
   }
 );
@@ -212,7 +216,7 @@ client.setConsentDefaults(
 
 ---
 
-## CCPA Compliance (California)
+## CCPA / California Consent Patterns
 
 The California Consumer Privacy Act allows users to opt out of data sale.
 
@@ -354,13 +358,13 @@ client.setConsentDefaults(
 ### Pattern 1: Geo-Based Consent Defaults
 
 ```typescript
-import { createGtmClient, getConsentPreset } from '@jwiedeman/gtm-kit';
+import { createGtmClient, getConsentPreset, EEA_UK_CH_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const client = createGtmClient({ containers: 'GTM-XXXXXX' });
 
 // Strictest regions first (EEA, UK, Switzerland)
 client.setConsentDefaults(getConsentPreset('eeaDefault'), {
-  region: ['EEA', 'GB', 'CH']
+  region: [...EEA_UK_CH_REGION_CODES]
 });
 
 // Brazil LGPD
@@ -433,7 +437,7 @@ async function initGtmWithRegion() {
 
   const client = createGtmClient({ containers: 'GTM-XXXXXX' });
 
-  if (['EEA', 'GB', 'CH'].some((r) => region.startsWith(r) || region === r)) {
+  if (EEA_UK_CH_REGION_CODES.includes(region.slice(0, 2))) {
     client.setConsentDefaults(getConsentPreset('eeaDefault'), {
       waitForUpdate: 500
     });
@@ -623,7 +627,7 @@ window.dataLayer.push = function (...args) {
 
 ### GDPR Checklist
 
-- [ ] Consent defaults set to `denied` for EEA regions
+- [ ] Consent defaults set to `denied` for EEA regions (use `EEA_REGION_CODES`)
 - [ ] `waitForUpdate` configured for consent banner load time
 - [ ] Clear consent banner with Accept/Reject options
 - [ ] Granular consent controls available

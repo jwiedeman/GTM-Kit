@@ -54,7 +54,7 @@ pushEvent(gtm, 'purchase', { value: 49.99, currency: 'USD' });
 | **~8 KB Gzipped**       | Full import; tree-shakeable            |
 | **Auto-Queue**          | See early events; alert if GTM blocked |
 | **SSR-Safe**            | Works with server-side rendering       |
-| **Consent Mode v2**     | Built-in GDPR compliance support       |
+| **Consent Mode v2**     | Consent Mode v2 support                |
 | **Multiple Containers** | Load multiple GTM containers           |
 | **Custom DataLayer**    | Use custom dataLayer names             |
 | **CSP Support**         | Content Security Policy nonce support  |
@@ -108,10 +108,10 @@ pushEcommerce(client, 'purchase', {
 ### Consent Mode v2
 
 ```ts
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // Set defaults BEFORE init (required by Google)
-client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
 client.init();
 
 // Update after user consent

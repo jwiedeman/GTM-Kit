@@ -230,21 +230,21 @@ export default withGtm({ config: { containers: 'GTM-XXXXXX' } })(ProductPage);
 
 ---
 
-## Add Consent Mode (GDPR)
+## Add Consent Mode (v2)
 
-If you need GDPR compliance, set consent defaults **before** GTM loads:
+If you serve visitors who must opt in (e.g. EEA/UK), set consent defaults **before** GTM loads. Consent Mode only signals choices to Google tags; your banner and legal basis are still yours to get right:
 
 ### React
 
 ```tsx
 import { GtmProvider } from '@jwiedeman/gtm-kit-react';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 <GtmProvider
   config={{ containers: 'GTM-XXXXXX' }}
   onBeforeInit={(client) => {
     // Deny all by default for EU users
-    client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+    client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
   }}
 >
 ```

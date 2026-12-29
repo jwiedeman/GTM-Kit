@@ -72,7 +72,7 @@ function handleClick() {
 | **Vue 3 Native**    | Built for Composition API      |
 | **Composables**     | Clean, reactive Vue patterns   |
 | **TypeScript**      | Full type definitions included |
-| **Consent Mode v2** | Built-in GDPR compliance       |
+| **Consent Mode v2** | Consent Mode v2 support        |
 | **SSR Compatible**  | Safe for Nuxt and Vite SSR     |
 | **Lightweight**     | ~4KB gzipped                   |
 
@@ -235,13 +235,13 @@ export function usePageTracking() {
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ```ts
 // main.ts
 import { createApp } from 'vue';
 import { GtmPlugin } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 import App from './App.vue';
 
 createApp(App)
@@ -249,7 +249,7 @@ createApp(App)
     containers: 'GTM-XXXXXX',
     onBeforeInit: (client) => {
       // Deny by default for EU users
-      client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+      client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
     }
   })
   .mount('#app');
@@ -259,7 +259,7 @@ createApp(App)
 <!-- CookieBanner.vue -->
 <script setup>
 import { useGtmConsent } from '@jwiedeman/gtm-kit-vue';
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 const { updateConsent } = useGtmConsent();
 

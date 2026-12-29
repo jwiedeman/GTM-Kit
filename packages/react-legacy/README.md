@@ -94,7 +94,7 @@ export default withGtm({ config: { containers: 'GTM-XXXXXX' } })(BuyButton);
 | **React 16.0+**     | Compatible with older React versions |
 | **StrictMode-Safe** | No double-fires in development mode  |
 | **TypeScript**      | Full type definitions included       |
-| **Consent Mode v2** | Built-in GDPR compliance support     |
+| **Consent Mode v2** | Consent Mode v2 support              |
 
 ---
 
@@ -228,6 +228,8 @@ export default withGtm({ config: { containers: 'GTM-XXXXXX' } })(CookieBanner);
 ### Setting Consent Defaults
 
 ```tsx
+import { EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
+
 class App extends React.Component {
   componentDidMount() {
     // Set consent defaults for EEA users
@@ -238,7 +240,7 @@ class App extends React.Component {
         ad_user_data: 'denied',
         ad_personalization: 'denied'
       },
-      { region: ['EEA'] }
+      { region: [...EEA_REGION_CODES] }
     );
   }
 

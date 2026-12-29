@@ -110,7 +110,7 @@ For programmatic control:
 | **Zero Config**      | Works out of the box with sensible defaults               |
 | **Astro 3, 4, 5**    | Compatible with all modern Astro versions                 |
 | **TypeScript**       | Full type definitions included                            |
-| **Consent Mode v2**  | Built-in GDPR compliance support                          |
+| **Consent Mode v2**  | Consent Mode v2 support                                   |
 | **SSR Safe**         | Works with static and SSR modes                           |
 
 ---
@@ -202,7 +202,7 @@ trackPageView({
 
 ---
 
-## Consent Mode v2 (GDPR)
+## Consent Mode v2
 
 ### Setting Default Consent
 

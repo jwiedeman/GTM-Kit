@@ -95,10 +95,10 @@ GTM Kit provides convenience presets for common scenarios:
 | `consentPresets.analyticsOnly` | denied       | granted             | denied         | denied               |
 
 ```ts
-import { consentPresets } from '@jwiedeman/gtm-kit';
+import { consentPresets, EEA_REGION_CODES } from '@jwiedeman/gtm-kit';
 
 // Use preset for defaults
-client.setConsentDefaults(consentPresets.eeaDefault, { region: ['EEA'] });
+client.setConsentDefaults(consentPresets.eeaDefault, { region: [...EEA_REGION_CODES] });
 
 // Or use preset for updates
 client.updateConsent(consentPresets.allGranted);
